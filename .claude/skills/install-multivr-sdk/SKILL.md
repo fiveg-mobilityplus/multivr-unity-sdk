@@ -1,13 +1,17 @@
 ---
 name: install-multivr-sdk
-description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.multivr）安裝到使用者的 Unity 專案，或更新到新版：修改 Packages/manifest.json、調整 Android/Quest 必要的專案設定、驗證套件解析與編譯。使用者提到安裝、加入、更新 MultiVR SDK 或 multivr-unity-sdk 時使用。
+description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.multivr）安裝到使用者的 Unity 專案，或更新到新版：修改 Packages/manifest.json、驗證套件解析與編譯，再呼叫 SDK 內建的一鍵設定完成 Android/Quest/XR 專案設定。使用者提到安裝、加入、更新 MultiVR SDK 或 multivr-unity-sdk 時使用。
 ---
 
 # 安裝 MultiVR Unity SDK
 
-目標：使用者只要提供 SDK 來源，就能把 SDK 裝進他的 Unity 專案，並完成能改的專案設定；改不了的設定，整理成清楚的手動步驟。
+目標：使用者只要提供 SDK 來源，就能把 SDK 裝進他的 Unity 專案，並完成所有專案設定，最後只剩填寫伺服器資訊。
 
-整個流程只會改兩個檔案：`Packages/manifest.json` 和 `ProjectSettings/ProjectSettings.asset`。改之前一定要先備份。不要動專案的其他檔案。
+會修改的範圍：
+- `Packages/manifest.json`：由你修改。
+- `ProjectSettings/` 底下的設定檔，以及 `Assets/XR/`：由 SDK 的一鍵設定（`MultiVR ▸ 設定專案`）修改，你不要直接改這些檔案。
+
+改之前一定要先備份。上面以外的檔案都不要動。
 
 ## 0. 先問清楚
 - **Unity 專案路徑**：預設是目前目錄。確認底下有 `Assets/`、`Packages/manifest.json`、`ProjectSettings/ProjectVersion.txt`，不是的話請使用者指定路徑。
@@ -26,7 +30,9 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
    - 拿專案 `Packages/manifest.json` 的每個 `com.unity.*` 相依去比對。如果版本是一般版號而且低於 `minimumVersion`，就列出來，例如「com.unity.inputsystem 1.12.0 → 至少 1.20.1」。
    - 有過舊的套件時，**先問使用者一次**要不要一併升到 `minimumVersion`。這超出安裝 SDK 的範圍，不能自己決定。同意的話，在第 2 步一起改；不同意的話，就照原樣繼續，並提醒使用者第 4 步可能會因此編譯失敗。
    - 找不到 Unity 安裝目錄時，跳過這項檢查。
-4. 備份：把 `Packages/manifest.json` 和 `ProjectSettings/ProjectSettings.asset` 各複製一份，檔名加上 `.bak-multivr`。如果專案有 git 而且工作目錄是乾淨的，可以改用 git 還原，但還是要告訴使用者怎麼還原。
+4. 備份：
+   - 專案有 git 而且工作目錄是乾淨的：用 git 還原即可，不另外備份，但要告訴使用者怎麼還原（`git checkout -- Packages ProjectSettings Assets/XR`，新增的檔案要用 `git clean`）。
+   - 沒有 git，或工作目錄不乾淨：把 `Packages/manifest.json` 複製成 `manifest.json.bak-multivr`；把整個 `ProjectSettings/` 複製成專案根目錄的 `ProjectSettings.bak-multivr/`；有 `Assets/XR/` 的話，複製成專案根目錄的 `XR.bak-multivr/`。**不要放在 `Assets/` 底下**，否則 Unity 會把備份當成資產匯入。
 
 ## 2. 修改 Packages/manifest.json
 用 JSON 解析後再寫回去（例如 python 或 node），不要用字串取代。保留原本的鍵順序，縮排用 2 個空白。
@@ -42,7 +48,9 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
    - tgz：先把 tgz 複製到專案的 `Packages/` 資料夾，讓專案自帶這個檔案，換電腦也能用。再設成 `"com.unity.multivr": "file:com.unity.multivr-1.0.0.tgz"`，路徑相對於 `Packages/`。更新版本時，刪掉 `Packages/` 裡的舊 tgz。
 3. 其他相依套件（Meta XR、OpenXR、WebRTC、Newtonsoft）會由 SDK 的 package.json 自動帶入，**不要手動加**。
 
-## 3. 修改 ProjectSettings/ProjectSettings.asset
+## 3. 備用方案：手動修改 ProjectSettings/ProjectSettings.asset
+**一般情況跳過這一步**，Player 設定會由第 4 步的一鍵設定處理。只有在找不到 Unity 執行檔、沒辦法執行第 4 步時，才用這個方式改最基本的 Player 設定。
+
 先確認檔案開頭是 `%YAML`。如果是二進位格式，就跳過這一步，把這些項目改列進第 5 步的手動清單。
 
 只改下面這幾行，其他內容一律不要動，也不要重新排版：
@@ -61,13 +69,13 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
 
 改完後用 diff 確認只有這幾行變動。
 
-## 4. 驗證（建議執行）
-用 batchmode 開一次專案，讓 Unity 下載套件、切換到 Android 平台並編譯。第一次需要幾分鐘。
+## 4. 驗證並執行一鍵設定
+用 batchmode 開兩次專案：第一次讓 Unity 下載套件、切換到 Android 平台並編譯；第二次執行 SDK 內建的一鍵設定。第一次需要幾分鐘。
 
 1. 找 Unity 執行檔，版本要跟 `m_EditorVersion` 一樣：
    - Windows：`C:/Program Files/Unity/Hub/Editor/<版本>/Editor/Unity.exe`；如果裝在別的地方，看 `%APPDATA%/UnityHub/secondaryInstallPath.json` 記錄的路徑，執行檔在 `<該路徑>/<版本>/Editor/Unity.exe`。
    - macOS：`/Applications/Unity/Hub/Editor/<版本>/Unity.app/Contents/MacOS/Unity`
-   - 找不到的話，就跳過這一步，請使用者自己打開專案確認。
+   - 找不到的話，改做第 3 步的備用方案，並在第 5 步請使用者自己打開專案，按 `MultiVR ▸ 設定專案`。
 2. 執行：
    ```
    <Unity> -batchmode -quit -nographics -projectPath "<專案>" -buildTarget Android -logFile "<專案>/multivr-install.log"
@@ -82,16 +90,22 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
      - 只要編譯沒有通過，就要明確告訴使用者：**SDK 能不能編譯過還沒有被驗證**。
    - `[AssemblyUpdater] Failed to resolve assembly UniTask` 是**無害的警告**，忽略即可。
 4. 確認套件已經安裝：`Packages/packages-lock.json` 裡要有 `com.unity.multivr`。
+5. **編譯通過後**，執行一鍵設定（注意這次**不要**加 `-quit`，它完成後會自己結束 Unity）：
+   ```
+   <Unity> -batchmode -nographics -projectPath "<專案>" -buildTarget Android -executeMethod MultiVR.EditorTools.ProjectSetup.RunBatch -logFile "<專案>/multivr-setup.log"
+   ```
+   - exit code 0 代表全部成功；1 代表有步驟失敗。
+   - 在 log 裡找 `[MultiVR Setup]` 開頭的行，裡面有每一步的結果，包括切換平台、Player 設定、啟用 OpenXR、啟用 Meta Quest 功能、修正 Meta Project Setup 的必要項目。失敗的步驟會附上原因和手動做法，照實轉告使用者。
+   - log 出現 `executeMethod method MultiVR.EditorTools.ProjectSetup.RunBatch not found`：代表安裝的 SDK 版本太舊，還沒有一鍵設定功能。改成在第 5 步列出手動設定步驟（見 README 的「專案設定」）。
+   - 編譯沒通過時，不要執行這一步。
 
 ## 5. 回報使用者
 用條列告訴使用者：
-1. **改了什麼**：manifest 的哪幾個項目、ProjectSettings 的哪幾行、備份檔放在哪裡、要怎麼還原。
-2. **驗證結果**：有執行第 4 步才報告。
-3. **剩下要在 Unity 編輯器裡手動做的事**（這些都無法安全地用改檔案的方式完成）：
-   - 如果沒有執行第 4 步：File ▸ Build Profiles ▸ 切換到 Android。
-   - Project Settings ▸ XR Plug-in Management ▸ Android 分頁：勾選 **OpenXR**，並啟用 Meta Quest 相關的 feature group。
-   - 執行 Meta 的 **Project Setup Tool**，套用所有建議修正。
+1. **改了什麼**：manifest 改了哪幾個項目；一鍵設定改了哪些設定（照 `[MultiVR Setup]` 的 log 列出）；備份放在哪裡、要怎麼還原。
+2. **驗證與設定結果**：編譯結果，以及一鍵設定每一步的結果。
+3. **剩下要手動做的事**：只有在一鍵設定沒有執行或有步驟失敗時才需要。請使用者打開 Unity，按 `MultiVR ▸ 設定專案` 再試一次；還是失敗的話，就照 log 裡提供的手動做法處理。
 4. **下一步怎麼開始用**：
    - 把 `Packages/MultiVR/Runtime/SampleScene.unity` 複製到 `Assets/` 再開啟。請在 Unity 編輯器裡用 Ctrl+D 或拖曳複製，**不要直接複製檔案系統裡的 .meta**，否則會造成 GUID 衝突。
    - 選取 `MultiVRComponent/[BuildingBlock] Camera Rig`，在 `MultiVRGIS` 填入 WebSocket 位址與埠號（`Wb_i P`、`Wb_port`）、UDP 位址與埠號（`Udp_ip`、`Udp_port`），以及 `Map Name`。這些資訊要向 SDK 提供者索取。
    - 完整說明在套件的 `README.md`，包括物件結構、事件 API 和常見問題。
+5. **清理**：如果你為了讀這份 SKILL.md 而把 SDK clone 或解壓縮到暫存目錄，結束前把那個暫存目錄刪掉。

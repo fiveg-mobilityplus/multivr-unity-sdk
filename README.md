@@ -26,7 +26,7 @@
 > 請先讀套件裡的 .claude/skills/install-multivr-sdk/SKILL.md，照著步驟做。
 > ```
 >
-> 使用 tgz 的話，把網址換成 tgz 檔的路徑即可。Claude 會修改 manifest、調整專案設定並驗證安裝，最後列出還需要在 Unity 編輯器裡手動完成的步驟。
+> 使用 tgz 的話，把網址換成 tgz 檔的路徑即可。Claude 會修改 manifest、驗證安裝，並自動執行一鍵專案設定，最後只剩填寫伺服器資訊。
 > 想重複使用的話，可以把套件裡的 `.claude/skills/install-multivr-sdk/` 複製到專案的 `.claude/skills/`，之後輸入 `/install-multivr-sdk` 就能執行。
 >
 > 不使用 Claude Code 的話，請照下面的步驟手動安裝。
@@ -61,14 +61,28 @@ Window ▸ Package Manager ▸ ＋ ▸ **Install package from tarball…**，選
 
 Meta XR、OpenXR、WebRTC、Newtonsoft JSON 等相依套件會自動安裝。
 
-### 2-3. 專案設定
+### 2-3. 專案設定（一鍵完成）
+SDK 安裝好之後，Unity 上方選單會多一個 **MultiVR**。點 **MultiVR ▸ 設定專案**，就會自動完成以下設定，最後跳出視窗列出結果：
+
+- 平台切換到 Android
+- Player：Color Space 設為 Linear、Scripting Backend 設為 IL2CPP、只用 ARM64、最低 API 32
+- XR Plug-in Management：Android 啟用 OpenXR
+- OpenXR：啟用 Meta Quest Support、Meta XR Feature、Meta XR Foveation，以及 Oculus Touch 和 Meta Quest Touch Plus 控制器
+- 修正 Meta Project Setup Tool 的必要（Required）項目（不會安裝 Meta XR Simulator 等選用工具）
+
+建議先用版本控制或備份保存專案再執行。
+
+<details>
+<summary>一鍵設定失敗時的手動步驟</summary>
+
 1. **File ▸ Build Profiles**：切換到 Android。
-2. **Project Settings ▸ XR Plug-in Management ▸ Android**：勾選 OpenXR，並啟用 Meta Quest 相關 feature。
-3. **Project Settings ▸ Player ▸ Other Settings**：
-   - Color Space：**Linear**
-   - Scripting Backend：**IL2CPP**
-   - Target Architectures：只勾 **ARM64**
-4. 執行 **Meta ▸ Tools ▸ Project Setup Tool**，套用所有建議修正。
+2. **Project Settings ▸ Player ▸ Other Settings**：Color Space 選 **Linear**、Scripting Backend 選 **IL2CPP**、Target Architectures 只勾 **ARM64**、Minimum API Level 至少 **32**。
+3. **Project Settings ▸ XR Plug-in Management**：切到 **Android 分頁**，勾選 **OpenXR**。
+4. 同一頁左邊的 **OpenXR**，一樣在 Android 分頁：
+   - Interaction Profiles 加入 **Oculus Touch Controller Profile**、**Meta Quest Touch Plus Controller Profile**。
+   - OpenXR Feature Groups 勾選 **Meta Quest Support**、**Meta XR Feature**、**Meta XR Foveation**。
+5. **Meta ▸ Tools ▸ Project Setup Tool**：切到 Android，按 **Fix All**，重複按到沒有紅色項目為止。
+</details>
 
 ---
 
@@ -161,7 +175,7 @@ SDK 會自動要求以下權限，使用者第一次啟動時要按「允許」�
 - 確認 UDP 位址和埠號正確，且頭盔和伺服器在同一個網路、防火牆有開放 UDP 埠。
 
 **打包時出現 OpenXR / Linear 相關錯誤**
-- 依照「2-3 專案設定」調整，或執行 Meta 的 Project Setup Tool。
+- 執行 **MultiVR ▸ 設定專案**，或照「2-3 專案設定」裡的手動步驟調整。
 
 **場景出現 Missing Script**
 - 確認 SDK 安裝成功、Console 沒有編譯錯誤。範例場景中 `UI` 物件上的 2 個 Missing Script 是已知問題，不影響功能。
