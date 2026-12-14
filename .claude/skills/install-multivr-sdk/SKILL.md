@@ -17,8 +17,16 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
 
 ## 1. 檢查環境
 1. 讀 `ProjectSettings/ProjectVersion.txt` 的 `m_EditorVersion`。**低於 6000.3 就停止**，請使用者先升級 Unity。
-2. **Unity 編輯器必須關閉**：專案底下有 `Temp/UnityLockfile` 就代表專案還開著。請使用者先關閉 Unity 再繼續，因為 Unity 開著時會覆蓋 ProjectSettings 的修改。
-3. 備份：把 `Packages/manifest.json` 和 `ProjectSettings/ProjectSettings.asset` 各複製一份，檔名加上 `.bak-multivr`。如果專案有 git 而且工作目錄是乾淨的，可以改用 git 還原，但還是要告訴使用者怎麼還原。
+2. **Unity 編輯器必須關閉**，因為 Unity 開著時會覆蓋 ProjectSettings 的修改。判斷方式：
+   - 檢查有沒有 Unity 程序正在開**這個專案**。Windows 用 PowerShell 執行 `Get-CimInstance Win32_Process -Filter "Name='Unity.exe'" | Select-Object CommandLine`，macOS 用 `pgrep -fl Unity`，看命令列裡有沒有這個專案的路徑。
+   - 有的話，請使用者先關閉 Unity 再繼續。
+   - 只有 `Temp/UnityLockfile`、但沒有對應程序時，是上次 Unity 異常結束留下的殘留檔，可以繼續，不需要刪除。
+3. **檢查過舊的套件**：使用者專案原本的套件如果比這個 Unity 版本要求的最低版本還舊，會在第 4 步編譯失敗，SDK 也就沒辦法驗證。
+   - 編輯器要求的最低版本記錄在 `<Unity 安裝目錄>/Editor/Data/Resources/PackageManager/Editor/manifest.json`（macOS 是 `Unity.app/Contents/Resources/PackageManager/Editor/manifest.json`），格式是 `packages.<套件名>.minimumVersion`。Unity 安裝目錄的找法見第 4 步。
+   - 拿專案 `Packages/manifest.json` 的每個 `com.unity.*` 相依去比對。如果版本是一般版號而且低於 `minimumVersion`，就列出來，例如「com.unity.inputsystem 1.12.0 → 至少 1.20.1」。
+   - 有過舊的套件時，**先問使用者一次**要不要一併升到 `minimumVersion`。這超出安裝 SDK 的範圍，不能自己決定。同意的話，在第 2 步一起改；不同意的話，就照原樣繼續，並提醒使用者第 4 步可能會因此編譯失敗。
+   - 找不到 Unity 安裝目錄時，跳過這項檢查。
+4. 備份：把 `Packages/manifest.json` 和 `ProjectSettings/ProjectSettings.asset` 各複製一份，檔名加上 `.bak-multivr`。如果專案有 git 而且工作目錄是乾淨的，可以改用 git 還原，但還是要告訴使用者怎麼還原。
 
 ## 2. 修改 Packages/manifest.json
 用 JSON 解析後再寫回去（例如 python 或 node），不要用字串取代。保留原本的鍵順序，縮排用 2 個空白。
@@ -67,7 +75,11 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
    這一步也會把平台切換到 Android。
 3. 檢查 log：
    - `An error occurred while resolving packages` 或 `Unable to add package`：套件下載失敗。如果是 Git 來源，通常是存取權限或網路問題；如果是 OpenUPM，就是網路被擋。把 log 裡的相關行給使用者看。
-   - `error CS`：有編譯錯誤，把錯誤行列出來。如果錯誤在使用者自己的程式碼，說明跟 SDK 無關。
+   - `error CS`：有編譯錯誤，看錯誤的檔案路徑在哪裡：
+     - `Library/PackageCache/com.unity.multivr@...`：SDK 本身的問題，把錯誤行完整列出來，請使用者回報給 SDK 提供者。
+     - `Library/PackageCache/<其他套件>@...`：通常是那個套件版本太舊。照第 1 步第 3 點查它的 `minimumVersion`，問使用者要不要升級，同意後改 manifest 再重跑一次驗證。
+     - `Assets/...`：使用者自己的程式碼，說明跟 SDK 無關。
+     - 只要編譯沒有通過，就要明確告訴使用者：**SDK 能不能編譯過還沒有被驗證**。
    - `[AssemblyUpdater] Failed to resolve assembly UniTask` 是**無害的警告**，忽略即可。
 4. 確認套件已經安裝：`Packages/packages-lock.json` 裡要有 `com.unity.multivr`。
 
