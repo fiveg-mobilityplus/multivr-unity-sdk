@@ -19,6 +19,19 @@
 
 ## 2. 安裝
 
+> **使用 Claude Code？可以讓它自動安裝。** 在 Unity 專案資料夾開啟 Claude Code（先關閉 Unity 編輯器），輸入：
+>
+> ```
+> 用 https://github.com/fiveg-mobilityplus/multivr-unity-sdk.git 的 v1.0.0 安裝 MultiVR SDK。
+> 請先讀套件裡的 .claude/skills/install-multivr-sdk/SKILL.md，照著步驟做。
+> ```
+>
+> 使用 tgz 的話，把網址換成 tgz 檔的路徑即可。Claude 會修改 manifest、調整專案設定並驗證安裝，最後列出還需要在 Unity 編輯器裡手動完成的步驟。
+> 想重複使用的話，可以把套件裡的 `.claude/skills/install-multivr-sdk/` 複製到專案的 `.claude/skills/`，之後輸入 `/install-multivr-sdk` 就能執行。
+>
+> 不使用 Claude Code 的話，請照下面的步驟手動安裝。
+
+
 ### 2-1. 加入 OpenUPM registry
 相依套件 UniTask、NativeWebSocket 要從 OpenUPM 下載。請在專案的 `Packages/manifest.json` 加入：
 
