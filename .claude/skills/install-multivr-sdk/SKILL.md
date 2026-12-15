@@ -88,7 +88,9 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
      - `Library/PackageCache/<其他套件>@...`：通常是那個套件版本太舊。照第 1 步第 3 點查它的 `minimumVersion`，問使用者要不要升級，同意後改 manifest 再重跑一次驗證。
      - `Assets/...`：使用者自己的程式碼，說明跟 SDK 無關。
      - 只要編譯沒有通過，就要明確告訴使用者：**SDK 能不能編譯過還沒有被驗證**。
-   - `[AssemblyUpdater] Failed to resolve assembly UniTask` 是**無害的警告**，忽略即可。
+   - 以下是**無害的訊息**，忽略即可，不用再查證：
+     - `[AssemblyUpdater] Failed to resolve assembly UniTask`
+     - `Native extension for Android target not found`（batchmode 下的雜訊，就算已經裝了 Android 模組也會出現，實際打包不受影響）
 4. 確認套件已經安裝：`Packages/packages-lock.json` 裡要有 `com.unity.multivr`。
 5. **編譯通過後**，執行一鍵設定（注意這次**不要**加 `-quit`，它完成後會自己結束 Unity）：
    ```
