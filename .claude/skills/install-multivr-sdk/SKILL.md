@@ -147,7 +147,7 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
 3. **剩下要手動做的事**：只有在一鍵設定沒有執行或有步驟失敗時才需要。請使用者打開 Unity，按 `MultiVR ▸ 設定專案` 再試一次；還是失敗的話，就照 log 裡提供的手動做法處理。
 4. **下一步怎麼開始用**：先說明範例場景只是用來確認安裝、伺服器連線和定位正常的範例，不是一定要用它。使用者已經有自己的場景的話，照套件 `README.md` 第 4 節「整合到自己的場景」，把 `manager.prefab` 和 Camera Rig 的物件結構加進自己的場景即可；但建議第一次先用範例場景跑通，再整合到自己的場景。用範例場景的步驟：
    - 把 `Packages/MultiVR/Runtime/SampleScene.unity` 複製到 `Assets/` 再開啟。請在 Unity 編輯器裡用 Ctrl+D 或拖曳複製，**不要直接複製檔案系統裡的 .meta**，否則會造成 GUID 衝突。
-   - 選取 `MultiVRComponent/[BuildingBlock] Camera Rig`，在 `MultiVRGIS` 填入 WebSocket 位址與埠號（`Wb_i P`、`Wb_port`）、UDP 位址與埠號（`Udp_ip`、`Udp_port`），以及 `Map Name`。這些資訊要向 SDK 提供者索取。
+   - 選取 `MultiVRComponent/[BuildingBlock] Camera Rig`，在 `MultiVRGIS` 填入伺服器 IP（`Wb_i P`、`Udp_ip`）和 `Map Name`，這些資訊要向 SDK 提供者索取。埠號（`Wb_port`、`Udp_port`）維持預設的 5000、7000 即可。
    - 完整說明在套件的 `README.md`，包括物件結構、事件 API 和常見問題。
 5. **詢問要不要代為放入範例場景**：只有在一鍵設定成功時才問。回報完之後，用問答框一次問以下兩題：
    - 「要不要幫你把範例場景放進 Assets/MultiVR/？」選項：
@@ -186,14 +186,14 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
      ```
    - 已經有其他場景：照第 5 步使用者選的，放在第一個或最後面。選「只放入」的話，這一步跳過。
 5. **填伺服器資訊**（使用者在第 5 步選了「現在填」才做）：
-   - 先用問答框一次問 4 題。每一題的問題文字都要寫「要輸入其他值，請選 Other 直接輸入」：
+   - 埠號**不用問**，WebSocket（`wb_port`）和 UDP（`udp_port`）直接沿用範例場景的預設值 5000、7000，不要修改。
+   - 用問答框一次問 2 題，每一題的問題文字都要寫「要輸入其他值，請選 Other 直接輸入」：
      | 問題 | 選項 |
      |---|---|
-     | 伺服器 IP 是多少？WebSocket 和 UDP 預設用同一個 IP；兩個不同時，請用逗號分隔（WebSocket, UDP）。 | 「保留範例值 192.168.9.88」、「先跳過，之後在 Unity 填」 |
-     | WebSocket 埠號？ | 「5000（範例預設值）」、「先跳過」 |
-     | UDP 埠號？ | 「7000（範例預設值）」、「先跳過」 |
+     | 伺服器 IP 是多少？請選 Other 直接輸入。WebSocket 和 UDP 會用同一個 IP；兩個不同時，用逗號分隔（WebSocket, UDP）。 | 「先跳過，之後在 Unity 填」、「還沒拿到 IP，要向 SDK 提供者索取」 |
      | 地圖名稱（Map Name）？ | 「5F（程式預設值）」、「先跳過」 |
-   - 檢查輸入：IP 要是 IPv4 位址或主機名稱；埠號要是 1 到 65535 的整數。格式不對的欄位，再用問答框問一次那一題。
-   - 選「保留範例值」、「範例預設值」或「先跳過」的欄位不要改，回報時列為「還沒填」或「保留範例值」。
-   - 改法：在複製出來的場景裡，找 `wb_iP:` 那一行所在的 MonoBehaviour 區塊（同一個區塊裡有 `wb_port`、`udp_ip`、`udp_port`），只改這幾行的值。地圖名稱的欄位叫 `MapName`，範例場景裡沒有這一行（代表使用預設值 `5F`）：使用者有提供地圖名稱時，在 `udp_port:` 那一行下面加上一行 `  MapName: <地圖名稱>`，縮排和上面幾行一樣是 2 個空白。值裡有 `:` 或 `#` 等特殊字元時，要用引號包起來。
+   - IP 這一題**不要放任何範例 IP 當選項**，讓使用者自己輸入。兩個選項都代表先不填；選「還沒拿到 IP」的話，回報時提醒使用者向 SDK 提供者索取。
+   - 檢查輸入：IP 要是 IPv4 位址或主機名稱。格式不對的欄位，再用問答框問一次那一題。
+   - 選「先跳過」或「程式預設值」的欄位不要改，回報時列為「還沒填」或「使用預設值」。
+   - 改法：在複製出來的場景裡，找 `wb_iP:` 那一行所在的 MonoBehaviour 區塊（同一個區塊裡有 `udp_ip`），只改 `wb_iP` 和 `udp_ip` 這兩行的值。地圖名稱的欄位叫 `MapName`，範例場景裡沒有這一行（代表使用預設值 `5F`）：使用者有提供地圖名稱時，在 `udp_port:` 那一行下面加上一行 `  MapName: <地圖名稱>`，縮排和上面幾行一樣是 2 個空白。值裡有 `:` 或 `#` 等特殊字元時，要用引號包起來。
 6. **回報**：告訴使用者場景放在 `Assets/MultiVR/SampleScene.unity`、已經加入打包場景清單，以及填了哪些欄位、哪些還沒填。請他打開 Unity 後開啟這個場景，在 `MultiVRComponent/[BuildingBlock] Camera Rig` 的 `MultiVRGIS` 確認欄位值，再從 Build Profiles 打包到頭盔。

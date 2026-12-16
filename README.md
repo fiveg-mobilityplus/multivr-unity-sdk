@@ -92,8 +92,8 @@ SDK 安裝好之後，Unity 上方選單會多一個 **MultiVR**。點 **MultiVR
 
 1. 在 Project 視窗找到 `Packages/MultiVR/Runtime/SampleScene.unity`，**複製到 `Assets/`**。套件內的檔案是唯讀的，要先複製出來才能開啟和修改。
 2. 開啟複製出來的場景，選取 `MultiVRComponent/[BuildingBlock] Camera Rig`，在 `MultiVRGIS` 元件填入：
-   - `Wb_i P` / `Wb_port`：WebSocket 伺服器位址、埠號
-   - `Udp_ip` / `Udp_port`：UDP 伺服器位址、埠號
+   - `Wb_i P`：WebSocket 伺服器位址；`Wb_port` 維持預設的 5000 即可
+   - `Udp_ip`：UDP 伺服器位址；`Udp_port` 維持預設的 7000 即可
    - `Map Name`：場地地圖名稱
 3. 把場景加入 Build Profile，打包安裝到頭盔。
 4. 戴上頭盔，看向牆上的 ArUco 標記，**站定約 1 秒**。第一次定位成功後，虛擬場景就會對齊實體空間。
