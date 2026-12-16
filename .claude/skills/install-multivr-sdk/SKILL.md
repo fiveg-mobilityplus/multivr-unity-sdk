@@ -120,7 +120,7 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
    - **怎麼還原**：先關閉 Unity。git 備份照第 1 步第 4 點的指令還原。手動備份則用 `manifest.json.bak-multivr` 蓋回 manifest，用 `ProjectSettings.bak-multivr/` 蓋回 `ProjectSettings/`，用 `Assets.bak-multivr/` 蓋回被改過的 `.asset`，最後刪除剛才列出的新增檔案。
 2. **驗證與設定結果**：編譯結果，以及一鍵設定每一步的結果。
 3. **剩下要手動做的事**：只有在一鍵設定沒有執行或有步驟失敗時才需要。請使用者打開 Unity，按 `MultiVR ▸ 設定專案` 再試一次；還是失敗的話，就照 log 裡提供的手動做法處理。
-4. **下一步怎麼開始用**：
+4. **下一步怎麼開始用**：先說明範例場景只是用來確認安裝、伺服器連線和定位正常的範例，不是一定要用它。使用者已經有自己的場景的話，照套件 `README.md` 第 4 節「整合到自己的場景」，把 `manager.prefab` 和 Camera Rig 的物件結構加進自己的場景即可；但建議第一次先用範例場景跑通，再整合到自己的場景。用範例場景的步驟：
    - 把 `Packages/MultiVR/Runtime/SampleScene.unity` 複製到 `Assets/` 再開啟。請在 Unity 編輯器裡用 Ctrl+D 或拖曳複製，**不要直接複製檔案系統裡的 .meta**，否則會造成 GUID 衝突。
    - 選取 `MultiVRComponent/[BuildingBlock] Camera Rig`，在 `MultiVRGIS` 填入 WebSocket 位址與埠號（`Wb_i P`、`Wb_port`）、UDP 位址與埠號（`Udp_ip`、`Udp_port`），以及 `Map Name`。這些資訊要向 SDK 提供者索取。
    - 完整說明在套件的 `README.md`，包括物件結構、事件 API 和常見問題。

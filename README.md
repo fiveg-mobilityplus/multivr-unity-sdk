@@ -88,6 +88,8 @@ SDK 安裝好之後，Unity 上方選單會多一個 **MultiVR**。點 **MultiVR
 
 ## 3. 快速開始：跑範例場景
 
+範例場景只是用來確認安裝、伺服器連線和 ArUco 定位都正常。你已經有自己的場景的話，可以跳過這一節，直接看[第 4 節](#4-整合到自己的場景)把 SDK 加進你的場景；不過第一次使用時，建議先用範例場景跑一次，有問題比較容易判斷是 SDK 還是場景設定造成的。
+
 1. 在 Project 視窗找到 `Packages/MultiVR/Runtime/SampleScene.unity`，**複製到 `Assets/`**。套件內的檔案是唯讀的，要先複製出來才能開啟和修改。
 2. 開啟複製出來的場景，選取 `MultiVRComponent/[BuildingBlock] Camera Rig`，在 `MultiVRGIS` 元件填入：
    - `Wb_i P` / `Wb_port`：WebSocket 伺服器位址、埠號
