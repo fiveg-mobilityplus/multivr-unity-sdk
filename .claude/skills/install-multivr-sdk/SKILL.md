@@ -14,6 +14,8 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
   - 重新寫入專案使用的 Render Pipeline asset，例如 URP 的 `*_RPAsset.asset`。
   - 新增 Meta 用的 Tag，修改預設螢幕方向和 Android 安裝位置。
 
+使用者同意代為放入範例場景時（第 6 節），還會新增 `Assets/MultiVR/`，並修改 `ProjectSettings/EditorBuildSettings.asset` 的場景清單。
+
 改之前一定要先備份，備份必須涵蓋 `Assets/`（見第 1 步第 4 點）。除了上面這些，其他檔案都不要動。
 
 ## 0. 先問清楚
@@ -124,4 +126,33 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
    - 把 `Packages/MultiVR/Runtime/SampleScene.unity` 複製到 `Assets/` 再開啟。請在 Unity 編輯器裡用 Ctrl+D 或拖曳複製，**不要直接複製檔案系統裡的 .meta**，否則會造成 GUID 衝突。
    - 選取 `MultiVRComponent/[BuildingBlock] Camera Rig`，在 `MultiVRGIS` 填入 WebSocket 位址與埠號（`Wb_i P`、`Wb_port`）、UDP 位址與埠號（`Udp_ip`、`Udp_port`），以及 `Map Name`。這些資訊要向 SDK 提供者索取。
    - 完整說明在套件的 `README.md`，包括物件結構、事件 API 和常見問題。
-5. **清理**：如果你為了讀這份 SKILL.md 而把 SDK clone 或解壓縮到暫存目錄，結束前把那個暫存目錄刪掉。手動備份的檔案和兩個 log 先保留，告訴使用者確認沒問題後可以刪除哪些項目。
+5. **詢問要不要代為放入範例場景**：只有在一鍵設定成功時才問。回報完之後問使用者一次，例如「要不要我幫你把範例場景放進 Assets，並加入打包場景清單？有伺服器資訊的話也可以一起填。」使用者同意才做下面的「## 6. 放入範例場景」；不同意的話，就讓他照上面的步驟自己操作。
+6. **清理**：如果你為了讀這份 SKILL.md 而把 SDK clone 或解壓縮到暫存目錄，結束前把那個暫存目錄刪掉。手動備份的檔案和兩個 log 先保留，告訴使用者確認沒問題後可以刪除哪些項目。
+
+## 6. （使用者同意才做）放入範例場景
+這一步要在 Unity 關閉時做，做完再請使用者打開 Unity。
+
+1. **找到範例場景**：在 `Library/PackageCache/` 底下找 `com.unity.multivr@*` 開頭的資料夾，場景在裡面的 `Runtime/SampleScene.unity`。
+2. **複製場景**：只複製 `.unity`，放到 `Assets/MultiVR/SampleScene.unity`。**不要複製套件裡的 `.meta`**，否則會跟套件裡的場景 GUID 衝突。`Assets/MultiVR/SampleScene.unity` 已經存在時，先問使用者要覆蓋還是換檔名。
+3. **自己產生 `.meta`**：用新的隨機 GUID（32 個小寫十六進位字元，例如 python 的 `uuid.uuid4().hex`），寫入 `Assets/MultiVR/SampleScene.unity.meta`：
+   ```
+   fileFormatVersion: 2
+   guid: <新的 GUID>
+   DefaultImporter:
+     externalObjects: {}
+     userData: 
+     assetBundleName: 
+     assetBundleVariant: 
+   ```
+   `Assets/MultiVR/` 是新建立的資料夾時，Unity 開啟時會自己幫資料夾產生 `.meta`，不用處理。
+4. **加入打包場景清單**：修改 `ProjectSettings/EditorBuildSettings.asset` 的 `m_Scenes`，只動這個欄位：
+   - `m_Scenes: []`：換成
+     ```
+       m_Scenes:
+       - enabled: 1
+         path: Assets/MultiVR/SampleScene.unity
+         guid: <新的 GUID>
+     ```
+   - 已經有其他場景：先問使用者要把範例場景放在第一個（打包後一開啟就是它），還是加在最後面。
+5. **填伺服器資訊**（使用者有提供才做）：在複製出來的場景裡，找 `wb_iP:` 那一行所在的 MonoBehaviour 區塊（同一個區塊裡有 `wb_port`、`udp_ip`、`udp_port`），只改這幾行的值。地圖名稱的欄位叫 `MapName`，範例場景裡沒有這一行（代表使用預設值 `5F`）：使用者有提供地圖名稱時，在 `udp_port:` 那一行下面加上一行 `  MapName: <地圖名稱>`，縮排和上面幾行一樣是 2 個空白。值裡有 `:` 或 `#` 等特殊字元時，要用引號包起來。
+6. **回報**：告訴使用者場景放在 `Assets/MultiVR/SampleScene.unity`、已經加入打包場景清單，以及填了哪些欄位、哪些還沒填。請他打開 Unity 後開啟這個場景，在 `MultiVRComponent/[BuildingBlock] Camera Rig` 的 `MultiVRGIS` 確認欄位值，再從 Build Profiles 打包到頭盔。
