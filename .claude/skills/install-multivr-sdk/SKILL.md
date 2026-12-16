@@ -9,9 +9,12 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
 
 會修改的範圍：
 - `Packages/manifest.json`：由你修改。
-- `ProjectSettings/` 底下的設定檔，以及 `Assets/XR/`：由 SDK 的一鍵設定（`MultiVR ▸ 設定專案`）修改，你不要直接改這些檔案。
+- `ProjectSettings/` 和 `Assets/` 底下的檔案：由 SDK 的一鍵設定（`MultiVR ▸ 設定專案`）修改，你不要直接改這些檔案。一鍵設定裡的 Meta Project Setup 會改到的地方比較多，以下都是**預期中的變動**：
+  - 新增 `Assets/XR/`、`Assets/Oculus/`、`Assets/Plugins/`、`Assets/Resources/`（原本已經有的話，就在裡面新增檔案）。
+  - 重新寫入專案使用的 Render Pipeline asset，例如 URP 的 `*_RPAsset.asset`。
+  - 新增 Meta 用的 Tag，修改預設螢幕方向和 Android 安裝位置。
 
-改之前一定要先備份。上面以外的檔案都不要動。
+改之前一定要先備份，備份必須涵蓋 `Assets/`（見第 1 步第 4 點）。除了上面這些，其他檔案都不要動。
 
 ## 0. 先問清楚
 - **Unity 專案路徑**：預設是目前目錄。確認底下有 `Assets/`、`Packages/manifest.json`、`ProjectSettings/ProjectVersion.txt`，不是的話請使用者指定路徑。
@@ -30,9 +33,17 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
    - 拿專案 `Packages/manifest.json` 的每個 `com.unity.*` 相依去比對。如果版本是一般版號而且低於 `minimumVersion`，就列出來，例如「com.unity.inputsystem 1.12.0 → 至少 1.20.1」。
    - 有過舊的套件時，**先問使用者一次**要不要一併升到 `minimumVersion`。這超出安裝 SDK 的範圍，不能自己決定。同意的話，在第 2 步一起改；不同意的話，就照原樣繼續，並提醒使用者第 4 步可能會因此編譯失敗。
    - 找不到 Unity 安裝目錄時，跳過這項檢查。
-4. 備份：
-   - 專案有 git 而且工作目錄是乾淨的：用 git 還原即可，不另外備份，但要告訴使用者怎麼還原（`git checkout -- Packages ProjectSettings Assets/XR`，新增的檔案要用 `git clean`）。
-   - 沒有 git，或工作目錄不乾淨：把 `Packages/manifest.json` 複製成 `manifest.json.bak-multivr`；把整個 `ProjectSettings/` 複製成專案根目錄的 `ProjectSettings.bak-multivr/`；有 `Assets/XR/` 的話，複製成專案根目錄的 `XR.bak-multivr/`。**不要放在 `Assets/` 底下**，否則 Unity 會把備份當成資產匯入。
+4. 備份（一鍵設定會改到 `Assets/` 裡的檔案，所以備份一定要涵蓋 `Assets/`）：
+   - **專案有 git，而且工作目錄是乾淨的**：用 git 還原即可，不另外備份。還原方式：`git checkout -- Packages ProjectSettings Assets`；新增的檔案用 `git clean -fd Packages Assets`，執行前先用 `-n` 列出會刪除哪些檔案。
+   - **專案沒有 git**：先問使用者一次，要不要先 `git init` 並 commit 目前的狀態當作備份（建議這麼做，還原最完整）。同意的話：
+     1. 專案根目錄沒有 `.gitignore` 時，先建立一份，至少排除 `Library/`、`Temp/`、`Logs/`、`obj/`、`Build/`、`Builds/`、`UserSettings/`、`*.csproj`、`*.sln`、`*.slnx`。**一定要排除 `Library/`**，否則會把好幾 GB 的快取放進 git。
+     2. `git init`、`git add -A`、`git commit -m "安裝 MultiVR SDK 前的備份"`。commit 失敗（例如沒有設定 user.name）時，用 `git -c user.name=backup -c user.email=backup@localhost commit ...`。
+     3. 之後的還原方式和上一點相同。
+   - **使用者不要 git、找不到 git，或工作目錄不乾淨**：手動備份，全部放在專案根目錄，**不要放在 `Assets/` 底下**，否則 Unity 會把備份當成資產匯入：
+     - `Packages/manifest.json` 複製成 `Packages/manifest.json.bak-multivr`。
+     - 整個 `ProjectSettings/` 複製成 `ProjectSettings.bak-multivr/`。
+     - `Assets/` 底下所有 `.asset` 檔（含 `.meta`），保留相對路徑複製到 `Assets.bak-multivr/`。這樣 Render Pipeline asset 這類被重新寫入的設定檔才能還原。
+     - 把 `Assets/` 底下目前所有檔案的相對路徑寫進 `assets-before-multivr.txt`，第 5 步拿來比對哪些是新增的檔案。
 
 ## 2. 修改 Packages/manifest.json
 用 JSON 解析後再寫回去（例如 python 或 node），不要用字串取代。保留原本的鍵順序，縮排用 2 個空白。
@@ -103,11 +114,14 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
 
 ## 5. 回報使用者
 用條列告訴使用者：
-1. **改了什麼**：manifest 改了哪幾個項目；一鍵設定改了哪些設定（照 `[MultiVR Setup]` 的 log 列出）；備份放在哪裡、要怎麼還原。
+1. **改了什麼**：manifest 改了哪幾個項目；一鍵設定改了哪些設定（照 `[MultiVR Setup]` 的 log 列出）。最上面「會修改的範圍」列出的 Meta 變動是預期中的，簡短帶過即可，不要當成異常。
+   - 用 git 備份的話：列出 `git status --short` 的結果。
+   - 手動備份的話：拿 `assets-before-multivr.txt` 比對目前的 `Assets/`，**明確列出新增了哪些檔案**；再拿 `Assets.bak-multivr/` 比對，列出內容被改過的 `.asset` 檔。
+   - **怎麼還原**：先關閉 Unity。git 備份照第 1 步第 4 點的指令還原。手動備份則用 `manifest.json.bak-multivr` 蓋回 manifest，用 `ProjectSettings.bak-multivr/` 蓋回 `ProjectSettings/`，用 `Assets.bak-multivr/` 蓋回被改過的 `.asset`，最後刪除剛才列出的新增檔案。
 2. **驗證與設定結果**：編譯結果，以及一鍵設定每一步的結果。
 3. **剩下要手動做的事**：只有在一鍵設定沒有執行或有步驟失敗時才需要。請使用者打開 Unity，按 `MultiVR ▸ 設定專案` 再試一次；還是失敗的話，就照 log 裡提供的手動做法處理。
 4. **下一步怎麼開始用**：
    - 把 `Packages/MultiVR/Runtime/SampleScene.unity` 複製到 `Assets/` 再開啟。請在 Unity 編輯器裡用 Ctrl+D 或拖曳複製，**不要直接複製檔案系統裡的 .meta**，否則會造成 GUID 衝突。
    - 選取 `MultiVRComponent/[BuildingBlock] Camera Rig`，在 `MultiVRGIS` 填入 WebSocket 位址與埠號（`Wb_i P`、`Wb_port`）、UDP 位址與埠號（`Udp_ip`、`Udp_port`），以及 `Map Name`。這些資訊要向 SDK 提供者索取。
    - 完整說明在套件的 `README.md`，包括物件結構、事件 API 和常見問題。
-5. **清理**：如果你為了讀這份 SKILL.md 而把 SDK clone 或解壓縮到暫存目錄，結束前把那個暫存目錄刪掉。
+5. **清理**：如果你為了讀這份 SKILL.md 而把 SDK clone 或解壓縮到暫存目錄，結束前把那個暫存目錄刪掉。手動備份的檔案和兩個 log 先保留，告訴使用者確認沒問題後可以刪除哪些項目。
