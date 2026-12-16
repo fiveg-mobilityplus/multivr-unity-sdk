@@ -100,7 +100,8 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
    - Windows：`C:/Program Files/Unity/Hub/Editor/<版本>/Editor/Unity.exe`；如果裝在別的地方，看 `%APPDATA%/UnityHub/secondaryInstallPath.json` 記錄的路徑，執行檔在 `<該路徑>/<版本>/Editor/Unity.exe`。
    - macOS：`/Applications/Unity/Hub/Editor/<版本>/Unity.app/Contents/MacOS/Unity`
    - 找不到的話，改做第 3 步的備用方案，並在第 5 步請使用者自己打開專案，按 `MultiVR ▸ 設定專案`。
-2. **怎麼執行 Unity**：Unity 切到 Android 平台時，會啟動常駐的 `adb.exe`（Android 連線工具）。直接執行 Unity 時，adb 可能會繼承標準輸出，讓輸出管線一直關不掉；用 `Start-Process -Wait` 時，PowerShell 會等 Unity 和它啟動的所有子程序都結束。兩種寫法都會連 adb 一起等，**Unity 結束了指令也不會結束**。請照下面的方式執行，只等 Unity 本身結束。adb 是 Android 開發會用到的工具，平常**不要把它結束掉**，只有遇到下面的崩潰才重設。
+2. **怎麼執行 Unity**：Unity 切到 Android 平台時，會啟動常駐的 `adb.exe`（Android 連線工具）。直接執行 Unity 時，adb 可能會繼承標準輸出，讓輸出管線一直關不掉；用 `Start-Process -Wait` 時，PowerShell 會等 Unity 和它啟動的所有子程序都結束。兩種寫法都會連 adb 一起等，**Unity 結束了指令也不會結束**。請照下面的方式執行，只等 Unity 本身結束。adb 是 Android 開發會用到的工具，使用者原本就在執行的 adb **不要結束掉**，只有遇到下面的崩潰才重設；這一步自己留下的 adb，則在第 6 點清掉。
+   - **第一次執行 Unity 之前，先記下 adb 有沒有在執行**，第 6 點會用到：Windows 用 `@(Get-Process adb -ErrorAction SilentlyContinue).Count`，macOS 用 `pgrep -x adb`。
    - Windows（PowerShell）：
      ```powershell
      $u = Start-Process -FilePath '<Unity>' -ArgumentList '<參數>' -PassThru -WindowStyle Hidden
@@ -136,6 +137,12 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
    - 在 log 裡找 `[MultiVR Setup]` 開頭的行，裡面有每一步的結果，包括切換平台、Player 設定、啟用 OpenXR、啟用 Meta Quest 功能、修正 Meta Project Setup 的必要項目。失敗的步驟會附上原因和手動做法，照實轉告使用者。
    - log 出現 `executeMethod method MultiVR.EditorTools.ProjectSetup.RunBatch not found`：代表安裝的 SDK 版本太舊，還沒有一鍵設定功能。改成在第 5 步列出手動設定步驟（見 README 的「專案設定」）。
    - 編譯沒通過時，不要執行這一步。
+6. **清掉殘留的 adb**（不管前面成功或失敗，最後一次執行 Unity 之後都要做）：batchmode 的 Unity 結束後，adb 會留在背景，使用者接著打開 Unity 時可能會在載入 `OVRPlugin.dll` 時直接當機，看起來就像專案被裝壞了。
+   - 第一次執行 Unity 之前 adb **沒有**在執行：現在的 adb 是這一步留下的，直接重設，不用問使用者。之後 Unity 需要時會自己重新啟動 adb。
+     - Windows：`& '<Unity 安裝目錄>/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/platform-tools/adb.exe' kill-server`
+     - macOS：`'<Unity 安裝目錄>/PlaybackEngines/AndroidPlayer/SDK/platform-tools/adb' kill-server`
+     - 執行後確認 adb 已經不在了。
+   - 第一次執行 Unity 之前 adb **已經**在執行：可能是使用者自己在用，不要結束它，改在第 5 步回報時提醒使用者。
 
 ## 5. 回報使用者
 用條列告訴使用者：
@@ -149,6 +156,7 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
    - 把 `Packages/MultiVR/Runtime/SampleScene.unity` 複製到 `Assets/` 再開啟。請在 Unity 編輯器裡用 Ctrl+D 或拖曳複製，**不要直接複製檔案系統裡的 .meta**，否則會造成 GUID 衝突。
    - 選取 `MultiVRComponent/[BuildingBlock] Camera Rig`，在 `MultiVRGIS` 填入伺服器 IP（`Wb_i P`、`Udp_ip`）和 `Map Name`，這些資訊要向 SDK 提供者索取。埠號（`Wb_port`、`Udp_port`）維持預設的 5000、7000 即可。
    - 完整說明在套件的 `README.md`，包括物件結構、事件 API 和常見問題。
+   - 提醒使用者：如果打開 Unity 時直接當機，先執行第 4 步第 6 點的 `kill-server` 指令再開一次（回報時把完整路徑填好，讓使用者可以直接貼上執行），不需要還原專案。
 5. **詢問要不要代為放入範例場景**：只有在一鍵設定成功時才問。回報完之後，用問答框一次問以下兩題：
    - 「要不要幫你把範例場景放進 Assets/MultiVR/？」選項：
      - 「放入，並設為打包的第一個場景（建議）」：打包後一開啟就是範例場景。
