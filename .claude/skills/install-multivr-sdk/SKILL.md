@@ -18,6 +18,13 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
 
 改之前一定要先備份，備份必須涵蓋 `Assets/`（見第 1 步第 4 點）。除了上面這些，其他檔案都不要動。
 
+## 怎麼問使用者
+這份 skill 裡所有要問使用者的地方，都**用 `AskUserQuestion` 工具跳出選項問答框**，不要只在回覆文字裡發問。用文字發問時，使用者很容易漏看，你也會在沒有答案的情況下自己往下做。
+- 每個問題給 2 到 4 個選項，把建議的選項放在第一個，並在標籤後面加上「（建議）」。
+- 需要使用者輸入值（例如 IP、埠號）時，選項放預設值或「之後再填」，並在問題裡寫明「要輸入其他值，請選 Other 直接輸入」。
+- 一次最多 4 個問題，彼此無關的問題可以放在同一次。
+- 沒有 `AskUserQuestion` 工具的環境，才改用文字發問，而且要停下來等使用者回答，不能替他決定。
+
 ## 0. 先問清楚
 - **Unity 專案路徑**：預設是目前目錄。確認底下有 `Assets/`、`Packages/manifest.json`、`ProjectSettings/ProjectVersion.txt`，不是的話請使用者指定路徑。
 - **SDK 來源**（二選一）：
@@ -33,11 +40,11 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
 3. **檢查過舊的套件**：使用者專案原本的套件如果比這個 Unity 版本要求的最低版本還舊，會在第 4 步編譯失敗，SDK 也就沒辦法驗證。
    - 編輯器要求的最低版本記錄在 `<Unity 安裝目錄>/Editor/Data/Resources/PackageManager/Editor/manifest.json`（macOS 是 `Unity.app/Contents/Resources/PackageManager/Editor/manifest.json`），格式是 `packages.<套件名>.minimumVersion`。Unity 安裝目錄的找法見第 4 步。
    - 拿專案 `Packages/manifest.json` 的每個 `com.unity.*` 相依去比對。如果版本是一般版號而且低於 `minimumVersion`，就列出來，例如「com.unity.inputsystem 1.12.0 → 至少 1.20.1」。
-   - 有過舊的套件時，**先問使用者一次**要不要一併升到 `minimumVersion`。這超出安裝 SDK 的範圍，不能自己決定。同意的話，在第 2 步一起改；不同意的話，就照原樣繼續，並提醒使用者第 4 步可能會因此編譯失敗。
+   - 有過舊的套件時，**用問答框問使用者一次**要不要一併升到 `minimumVersion`，選項是「一併升級（建議）」和「不升級，照原樣繼續」。這超出安裝 SDK 的範圍，不能自己決定。同意的話，在第 2 步一起改；不同意的話，就照原樣繼續，並提醒使用者第 4 步可能會因此編譯失敗。
    - 找不到 Unity 安裝目錄時，跳過這項檢查。
 4. 備份（一鍵設定會改到 `Assets/` 裡的檔案，所以備份一定要涵蓋 `Assets/`）：
    - **專案有 git，而且工作目錄是乾淨的**：用 git 還原即可，不另外備份。還原方式：`git checkout -- Packages ProjectSettings Assets`；新增的檔案用 `git clean -fd Packages Assets`，執行前先用 `-n` 列出會刪除哪些檔案。
-   - **專案沒有 git**：先問使用者一次，要不要先 `git init` 並 commit 目前的狀態當作備份（建議這麼做，還原最完整）。同意的話：
+   - **專案沒有 git**：用問答框問使用者備份方式，選項是「建立 git 並 commit 目前狀態（建議）」（還原最完整）和「只複製設定檔做手動備份」。選 git 的話：
      1. 專案根目錄沒有 `.gitignore` 時，先建立一份，至少排除 `Library/`、`Temp/`、`Logs/`、`obj/`、`Build/`、`Builds/`、`UserSettings/`、`*.csproj`、`*.sln`、`*.slnx`。**一定要排除 `Library/`**，否則會把好幾 GB 的快取放進 git。
      2. `git init`、`git add -A`、`git commit -m "安裝 MultiVR SDK 前的備份"`。commit 失敗（例如沒有設定 user.name）時，用 `git -c user.name=backup -c user.email=backup@localhost commit ...`。
      3. 之後的還原方式和上一點相同。
@@ -126,14 +133,22 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
    - 把 `Packages/MultiVR/Runtime/SampleScene.unity` 複製到 `Assets/` 再開啟。請在 Unity 編輯器裡用 Ctrl+D 或拖曳複製，**不要直接複製檔案系統裡的 .meta**，否則會造成 GUID 衝突。
    - 選取 `MultiVRComponent/[BuildingBlock] Camera Rig`，在 `MultiVRGIS` 填入 WebSocket 位址與埠號（`Wb_i P`、`Wb_port`）、UDP 位址與埠號（`Udp_ip`、`Udp_port`），以及 `Map Name`。這些資訊要向 SDK 提供者索取。
    - 完整說明在套件的 `README.md`，包括物件結構、事件 API 和常見問題。
-5. **詢問要不要代為放入範例場景**：只有在一鍵設定成功時才問。回報完之後問使用者一次，例如「要不要我幫你把範例場景放進 Assets，並加入打包場景清單？有伺服器資訊的話也可以一起填。」使用者同意才做下面的「## 6. 放入範例場景」；不同意的話，就讓他照上面的步驟自己操作。
+5. **詢問要不要代為放入範例場景**：只有在一鍵設定成功時才問。回報完之後，用問答框一次問以下兩題：
+   - 「要不要幫你把範例場景放進 Assets/MultiVR/？」選項：
+     - 「放入，並設為打包的第一個場景（建議）」：打包後一開啟就是範例場景。
+     - 「放入，加在打包清單最後面」
+     - 「只放入，不加進打包清單」
+     - 「不用，我自己來」
+     打包清單原本是空的，就不要問順序，把前兩個選項合併成「放入並加進打包清單（建議）」。
+   - 「伺服器資訊要現在填進範例場景嗎？」選項：「現在填（建議）」和「先跳過，之後在 Unity 填」。
+   使用者選了放入，就做下面的「## 6. 放入範例場景」；選「不用」的話，就讓他照上面的步驟自己操作。
 6. **清理**：如果你為了讀這份 SKILL.md 而把 SDK clone 或解壓縮到暫存目錄，結束前把那個暫存目錄刪掉。手動備份的檔案和兩個 log 先保留，告訴使用者確認沒問題後可以刪除哪些項目。
 
 ## 6. （使用者同意才做）放入範例場景
 這一步要在 Unity 關閉時做，做完再請使用者打開 Unity。
 
 1. **找到範例場景**：在 `Library/PackageCache/` 底下找 `com.unity.multivr@*` 開頭的資料夾，場景在裡面的 `Runtime/SampleScene.unity`。
-2. **複製場景**：只複製 `.unity`，放到 `Assets/MultiVR/SampleScene.unity`。**不要複製套件裡的 `.meta`**，否則會跟套件裡的場景 GUID 衝突。`Assets/MultiVR/SampleScene.unity` 已經存在時，先問使用者要覆蓋還是換檔名。
+2. **複製場景**：只複製 `.unity`，放到 `Assets/MultiVR/SampleScene.unity`。**不要複製套件裡的 `.meta`**，否則會跟套件裡的場景 GUID 衝突。`Assets/MultiVR/SampleScene.unity` 已經存在時，用問答框問使用者要「覆蓋」還是「另存為 SampleScene 2.unity」。
 3. **自己產生 `.meta`**：用新的隨機 GUID（32 個小寫十六進位字元，例如 python 的 `uuid.uuid4().hex`），寫入 `Assets/MultiVR/SampleScene.unity.meta`：
    ```
    fileFormatVersion: 2
@@ -153,6 +168,16 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
          path: Assets/MultiVR/SampleScene.unity
          guid: <新的 GUID>
      ```
-   - 已經有其他場景：先問使用者要把範例場景放在第一個（打包後一開啟就是它），還是加在最後面。
-5. **填伺服器資訊**（使用者有提供才做）：在複製出來的場景裡，找 `wb_iP:` 那一行所在的 MonoBehaviour 區塊（同一個區塊裡有 `wb_port`、`udp_ip`、`udp_port`），只改這幾行的值。地圖名稱的欄位叫 `MapName`，範例場景裡沒有這一行（代表使用預設值 `5F`）：使用者有提供地圖名稱時，在 `udp_port:` 那一行下面加上一行 `  MapName: <地圖名稱>`，縮排和上面幾行一樣是 2 個空白。值裡有 `:` 或 `#` 等特殊字元時，要用引號包起來。
+   - 已經有其他場景：照第 5 步使用者選的，放在第一個或最後面。選「只放入」的話，這一步跳過。
+5. **填伺服器資訊**（使用者在第 5 步選了「現在填」才做）：
+   - 先用問答框一次問 4 題。每一題的問題文字都要寫「要輸入其他值，請選 Other 直接輸入」：
+     | 問題 | 選項 |
+     |---|---|
+     | 伺服器 IP 是多少？WebSocket 和 UDP 預設用同一個 IP；兩個不同時，請用逗號分隔（WebSocket, UDP）。 | 「保留範例值 192.168.9.88」、「先跳過，之後在 Unity 填」 |
+     | WebSocket 埠號？ | 「5000（範例預設值）」、「先跳過」 |
+     | UDP 埠號？ | 「7000（範例預設值）」、「先跳過」 |
+     | 地圖名稱（Map Name）？ | 「5F（程式預設值）」、「先跳過」 |
+   - 檢查輸入：IP 要是 IPv4 位址或主機名稱；埠號要是 1 到 65535 的整數。格式不對的欄位，再用問答框問一次那一題。
+   - 選「保留範例值」、「範例預設值」或「先跳過」的欄位不要改，回報時列為「還沒填」或「保留範例值」。
+   - 改法：在複製出來的場景裡，找 `wb_iP:` 那一行所在的 MonoBehaviour 區塊（同一個區塊裡有 `wb_port`、`udp_ip`、`udp_port`），只改這幾行的值。地圖名稱的欄位叫 `MapName`，範例場景裡沒有這一行（代表使用預設值 `5F`）：使用者有提供地圖名稱時，在 `udp_port:` 那一行下面加上一行 `  MapName: <地圖名稱>`，縮排和上面幾行一樣是 2 個空白。值裡有 `:` 或 `#` 等特殊字元時，要用引號包起來。
 6. **回報**：告訴使用者場景放在 `Assets/MultiVR/SampleScene.unity`、已經加入打包場景清單，以及填了哪些欄位、哪些還沒填。請他打開 Unity 後開啟這個場景，在 `MultiVRComponent/[BuildingBlock] Camera Rig` 的 `MultiVRGIS` 確認欄位值，再從 Build Profiles 打包到頭盔。
