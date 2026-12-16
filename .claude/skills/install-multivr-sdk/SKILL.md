@@ -44,11 +44,7 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
    - 找不到 Unity 安裝目錄時，跳過這項檢查。
 4. 備份（一鍵設定會改到 `Assets/` 裡的檔案，所以備份一定要涵蓋 `Assets/`）：
    - **專案有 git，而且工作目錄是乾淨的**：用 git 還原即可，不另外備份。還原方式：`git checkout -- Packages ProjectSettings Assets`；新增的檔案用 `git clean -fd Packages Assets`，執行前先用 `-n` 列出會刪除哪些檔案。
-   - **專案沒有 git**：用問答框問使用者備份方式，選項是「建立 git 並 commit 目前狀態（建議）」（還原最完整）和「只複製設定檔做手動備份」。選 git 的話：
-     1. 專案根目錄沒有 `.gitignore` 時，先建立一份，至少排除 `Library/`、`Temp/`、`Logs/`、`obj/`、`Build/`、`Builds/`、`UserSettings/`、`*.csproj`、`*.sln`、`*.slnx`。**一定要排除 `Library/`**，否則會把好幾 GB 的快取放進 git。
-     2. `git init`、`git add -A`、`git commit -m "安裝 MultiVR SDK 前的備份"`。commit 失敗（例如沒有設定 user.name）時，用 `git -c user.name=backup -c user.email=backup@localhost commit ...`。
-     3. 之後的還原方式和上一點相同。
-   - **使用者不要 git、找不到 git，或工作目錄不乾淨**：手動備份，全部放在專案根目錄，**不要放在 `Assets/` 底下**，否則 Unity 會把備份當成資產匯入：
+   - **專案沒有 git，或工作目錄不乾淨**：直接手動備份，**不要問使用者，也不要自己建立 git**。備份全部放在專案根目錄，**不要放在 `Assets/` 底下**，否則 Unity 會把備份當成資產匯入：
      - `Packages/manifest.json` 複製成 `Packages/manifest.json.bak-multivr`。
      - 整個 `ProjectSettings/` 複製成 `ProjectSettings.bak-multivr/`。
      - `Assets/` 底下所有 `.asset` 檔（含 `.meta`），保留相對路徑複製到 `Assets.bak-multivr/`。這樣 Render Pipeline asset 這類被重新寫入的設定檔才能還原。
