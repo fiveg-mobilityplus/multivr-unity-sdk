@@ -6088,7 +6088,7 @@ PrefabInstance:
     - target: {fileID: 1323085090145706938, guid: dbef9079700f54e4f923b11972b616bc, type: 3}
       propertyPath: m_cameraAccess
       value: 
-      objectReference: {fileID: 267864015}
+      objectReference: {fileID: 0}
     - target: {fileID: 1323085090145706938, guid: dbef9079700f54e4f923b11972b616bc, type: 3}
       propertyPath: m_cameraCanvas
       value: 
