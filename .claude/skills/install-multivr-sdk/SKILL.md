@@ -34,7 +34,15 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
 ## 1. 檢查環境
 1. 讀 `ProjectSettings/ProjectVersion.txt` 的 `m_EditorVersion`。**低於 6000.3 就停止**，請使用者先升級 Unity。
 2. **Unity 編輯器必須關閉**，因為 Unity 開著時會覆蓋 ProjectSettings 的修改。判斷方式：
-   - 檢查有沒有 Unity 程序正在開**這個專案**。Windows 用 PowerShell 執行 `Get-CimInstance Win32_Process -Filter "Name='Unity.exe'" | Select-Object CommandLine`，macOS 用 `pgrep -fl Unity`，看命令列裡有沒有這個專案的路徑。
+   - 檢查有沒有 Unity 程序正在開**這個專案**。**不要把 Unity 的完整命令列印出來**：Unity Hub 啟動的編輯器命令列裡有登入用的 `accessToken`，印出來就會留在對話紀錄裡。只輸出符合的程序 ID：
+     - Windows（PowerShell）：
+       ```powershell
+       $p = '<專案絕對路徑>'
+       $a = $p.Replace('/', '\')
+       Get-CimInstance Win32_Process -Filter "Name='Unity.exe'" | Where-Object { $_.CommandLine -and $_.CommandLine.Replace('/', '\').IndexOf($a, [StringComparison]::OrdinalIgnoreCase) -ge 0 } | Select-Object -ExpandProperty ProcessId
+       ```
+       比對時不分大小寫，因為磁碟機代號可能是 `f:` 也可能是 `F:`。
+     - macOS：`pgrep -f "<專案絕對路徑>"`，只會輸出程序 ID。
    - 有的話，請使用者先關閉 Unity 再繼續。
    - 只有 `Temp/UnityLockfile`、但沒有對應程序時，是上次 Unity 異常結束留下的殘留檔，可以繼續，不需要刪除。
 3. **檢查過舊的套件**：使用者專案原本的套件如果比這個 Unity 版本要求的最低版本還舊，會在第 4 步編譯失敗，SDK 也就沒辦法驗證。
@@ -92,9 +100,21 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
    - Windows：`C:/Program Files/Unity/Hub/Editor/<版本>/Editor/Unity.exe`；如果裝在別的地方，看 `%APPDATA%/UnityHub/secondaryInstallPath.json` 記錄的路徑，執行檔在 `<該路徑>/<版本>/Editor/Unity.exe`。
    - macOS：`/Applications/Unity/Hub/Editor/<版本>/Unity.app/Contents/MacOS/Unity`
    - 找不到的話，改做第 3 步的備用方案，並在第 5 步請使用者自己打開專案，按 `MultiVR ▸ 設定專案`。
-2. 執行：
+2. **怎麼執行 Unity**：Unity 切到 Android 平台時，會啟動常駐的 `adb.exe`（Android 連線工具）。直接執行 Unity 時，adb 可能會繼承標準輸出，讓輸出管線一直關不掉；用 `Start-Process -Wait` 時，PowerShell 會等 Unity 和它啟動的所有子程序都結束。兩種寫法都會連 adb 一起等，**Unity 結束了指令也不會結束**。請照下面的方式執行，只等 Unity 本身結束。adb 是 Android 開發會用到的工具，平常**不要把它結束掉**，只有遇到下面的崩潰才重設。
+   - Windows（PowerShell）：
+     ```powershell
+     $u = Start-Process -FilePath '<Unity>' -ArgumentList '<參數>' -PassThru -WindowStyle Hidden
+     $null = $u.Handle   # 先取得 handle，之後才讀得到 ExitCode
+     $u.WaitForExit()
+     "exit=$($u.ExitCode)"
+     ```
+   - macOS：`'<Unity>' <參數> > /dev/null 2>&1 < /dev/null; echo "exit=$?"`
+   - 結果一律看 `-logFile` 指定的 log，不要靠指令的輸出。
+   - **Unity 一開啟就崩潰**（Windows 的 exit code 是 `-1073740791`，事件檢視器的失敗模組是 `OVRPlugin.dll`）：可能是殘留的 adb 狀態異常，跟專案設定無關，不要急著還原專案。先執行 `& '<Unity 安裝目錄>/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/platform-tools/adb.exe' kill-server`，再重跑同一個指令。這會中斷目前的 adb 連線，執行前先告訴使用者。重跑還是崩潰的話就停下來，把結果告訴使用者。
+
+   第一次執行的參數：
    ```
-   <Unity> -batchmode -quit -nographics -projectPath "<專案>" -buildTarget Android -logFile "<專案>/multivr-install.log"
+   -batchmode -quit -nographics -projectPath "<專案>" -buildTarget Android -logFile "<專案>/multivr-install.log"
    ```
    這一步也會把平台切換到 Android。
 3. 檢查 log：
@@ -105,14 +125,14 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
      - `Assets/...`：使用者自己的程式碼，說明跟 SDK 無關。
      - 只要編譯沒有通過，就要明確告訴使用者：**SDK 能不能編譯過還沒有被驗證**。
    - 以下是**無害的訊息**，忽略即可，不用再查證：
-     - `[AssemblyUpdater] Failed to resolve assembly UniTask`
+     - `[AssemblyUpdater] Failed to resolve assembly UniTask`：這個檢查是用來把舊版 Unity API 自動改成新版。SDK 的 DLL 是用同一版 Unity 編譯的，不需要更新，所以略過這個檢查沒有影響。回報時不用特別列出來。
      - `Native extension for Android target not found`（batchmode 下的雜訊，就算已經裝了 Android 模組也會出現，實際打包不受影響）
 4. 確認套件已經安裝：`Packages/packages-lock.json` 裡要有 `com.unity.multivr`。
-5. **編譯通過後**，執行一鍵設定（注意這次**不要**加 `-quit`，它完成後會自己結束 Unity）：
+5. **編譯通過後**，用第 2 點的方式執行一鍵設定（注意這次**不要**加 `-quit`，它完成後會自己結束 Unity）。參數：
    ```
-   <Unity> -batchmode -nographics -projectPath "<專案>" -buildTarget Android -executeMethod MultiVR.EditorTools.ProjectSetup.RunBatch -logFile "<專案>/multivr-setup.log"
+   -batchmode -nographics -projectPath "<專案>" -buildTarget Android -executeMethod MultiVR.EditorTools.ProjectSetup.RunBatch -logFile "<專案>/multivr-setup.log"
    ```
-   - exit code 0 代表全部成功；1 代表有步驟失敗。
+   - exit code 0 代表全部成功；1 代表有步驟失敗；其他值（例如 `-1073740791`）代表 Unity 異常結束，不能當成設定成功。
    - 在 log 裡找 `[MultiVR Setup]` 開頭的行，裡面有每一步的結果，包括切換平台、Player 設定、啟用 OpenXR、啟用 Meta Quest 功能、修正 Meta Project Setup 的必要項目。失敗的步驟會附上原因和手動做法，照實轉告使用者。
    - log 出現 `executeMethod method MultiVR.EditorTools.ProjectSetup.RunBatch not found`：代表安裝的 SDK 版本太舊，還沒有一鍵設定功能。改成在第 5 步列出手動設定步驟（見 README 的「專案設定」）。
    - 編譯沒通過時，不要執行這一步。
