@@ -149,7 +149,7 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
      - 執行後確認 adb 已經不在了。
    - 第一次執行 Unity 之前 adb **已經**在執行：可能是使用者自己在用，不要結束它，改在第 5 步回報時提醒使用者。
 7. **補上相機等權限**（一鍵設定成功後一定要做，Unity 要關著）：一鍵設定產生的 `Assets/Plugins/Android/AndroidManifest.xml` 會取代 SDK 自帶的 manifest，但裡面沒有相機權限。Meta 的設定工具是看「目前開啟的場景」有沒有相機元件來決定要不要加，而 batchmode 沒有開啟場景。**漏掉這一步，打包和安裝都會成功，但頭盔永遠無法定位，也不會跳出相機權限視窗。** 兩個檔案都要改，只補缺少的，其他內容不動：
-   - `Assets/Plugins/Android/AndroidManifest.xml`：在 `</manifest>` 前面加入下列項目，已經有相同 `android:name` 的就跳過。這份清單和 SDK 自帶的 `Library/PackageCache/com.unity.multivr@*/Runtime/Plugins/Android/AndroidManifest.xml` 一致；補完後拿兩份比對，SDK 那份有的 `uses-permission` 這份都要有。`HEADSET_CAMERA` 和 `CAMERA` 缺一個都不會定位；`READ_MEDIA_IMAGES`、`RECORD_AUDIO` 缺一個，SDK 啟動時的權限檢查就不會通過，**每次都要按 Meta 鍵才會連線**。
+   - `Assets/Plugins/Android/AndroidManifest.xml`：在 `</manifest>` 前面加入下列項目，已經有相同 `android:name` 的就跳過。這份清單和 SDK 自帶的 `Library/PackageCache/com.unity.multivr@*/Runtime/Plugins/Android/AndroidManifest.xml` 一致；補完後拿兩份比對，SDK 那份有的 `uses-permission` 這份都要有。`HEADSET_CAMERA` 和 `CAMERA` 缺一個都不會定位；缺 `RECORD_AUDIO` 的話，SDK 啟動時的權限檢查不會通過，**不會連線伺服器**。`READ_MEDIA_IMAGES` 只是為了跟 SDK 自帶的 manifest 一致，SDK 執行時不會請求這個權限。
      ```xml
        <uses-feature android:name="com.oculus.feature.PASSTHROUGH" android:required="true" />
        <uses-permission android:name="horizonos.permission.HEADSET_CAMERA" />
@@ -255,8 +255,8 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
 ## 7. 打包後檢查（使用者說打包好了、問裝得對不對，或說沒有定位時）
 只讀取狀態，不要改專案。`adb` 和 `aapt2` 都在 `<Unity 安裝目錄>/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/` 底下（`platform-tools/`、`build-tools/<版本>/`）。
 
-1. **APK 權限**：`aapt2 dump permissions <apk>`，要有 `horizonos.permission.HEADSET_CAMERA`、`android.permission.CAMERA`、`android.permission.RECORD_AUDIO`、`android.permission.READ_MEDIA_IMAGES`。沒有的話，回去做第 4 步第 7 點，再請使用者重新打包；在頭盔上重開 App 或調整設定都沒有用。安裝時有開啟手勢追蹤的話，還要有 `com.oculus.permission.HAND_TRACKING`，沒有的話回去做第 4 步第 8 點。
-2. **頭盔上的 App**：`adb devices` 確認有連線，再用 `adb shell dumpsys package <applicationIdentifier>` 看 `lastUpdateTime` 是不是最新打包的那一版，以及上面四個權限是不是 `granted=true`。是 `false` 的話，請使用者在頭盔的「設定 ▸ 應用程式 ▸ 權限」開啟。
+1. **APK 權限**：`aapt2 dump permissions <apk>`，要有 `horizonos.permission.HEADSET_CAMERA`、`android.permission.CAMERA`、`android.permission.RECORD_AUDIO`。沒有的話，回去做第 4 步第 7 點，再請使用者重新打包；在頭盔上重開 App 或調整設定都沒有用。安裝時有開啟手勢追蹤的話，還要有 `com.oculus.permission.HAND_TRACKING`，沒有的話回去做第 4 步第 8 點。
+2. **頭盔上的 App**：`adb devices` 確認有連線，再用 `adb shell dumpsys package <applicationIdentifier>` 看 `lastUpdateTime` 是不是最新打包的那一版，以及上面三個權限是不是 `granted=true`。是 `false` 的話，請使用者在頭盔的「設定 ▸ 應用程式 ▸ 權限」開啟。
 3. **執行紀錄**：`adb logcat -d -s Unity`。同一行會重複幾千次，先去除重複再看：
 
    | log | 意思 |
