@@ -9,7 +9,7 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
 
 會修改的範圍：
 - `Packages/manifest.json`：由你修改。
-- `ProjectSettings/` 和 `Assets/` 底下的檔案：由 SDK 的一鍵設定（`MultiVR ▸ 設定專案`）修改，你不要直接改這些檔案，只有第 4 步第 7 點列出的兩個檔案例外。一鍵設定裡的 Meta Project Setup 會改到的地方比較多，以下都是**預期中的變動**：
+- `ProjectSettings/` 和 `Assets/` 底下的檔案：由 SDK 的一鍵設定（`MultiVR ▸ 設定專案`）修改，你不要直接改這些檔案，只有第 4 步第 7 到 9 點列出的檔案例外。一鍵設定裡的 Meta Project Setup 會改到的地方比較多，以下都是**預期中的變動**：
   - 新增 `Assets/XR/`、`Assets/Oculus/`、`Assets/Plugins/`、`Assets/Resources/`（原本已經有的話，就在裡面新增檔案）。
   - 重新寫入專案使用的 Render Pipeline asset，例如 URP 的 `*_RPAsset.asset`。
   - 新增 Meta 用的 Tag，修改預設螢幕方向和 Android 安裝位置。
@@ -30,6 +30,11 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
 - **SDK 來源**（二選一）：
   - **tgz 檔**：例如 `com.unity.multivr-1.0.0.tgz` 的路徑。
   - **Git**：`https://github.com/fiveg-mobilityplus/multivr-unity-sdk.git`，再加上版本 tag（例如 `v1.0.0`）。使用者沒指定版本時，用 `git ls-remote --tags <url>` 找最新的 `vX.Y.Z`，並先跟使用者確認。這是私有 repo，如果 `ls-remote` 認證失敗，告訴使用者要先向 SDK 提供者申請 GitHub 存取權限，或改用 tgz 安裝。
+- **要不要開啟手勢追蹤**：用問答框問「要開啟手勢追蹤嗎？開啟後不拿手把也能用手操作，例如用手勢叫出 Meta 選單。」選項：
+  - 「開啟，手把和手勢都能用」
+  - 「不開啟，只用手把」
+  - 「只用手勢，不支援手把」
+  這要看客戶自己的內容怎麼設計，**不要標「（建議）」，也不要替使用者選**，一定要等他回答。記下答案，第 4 步第 8 點照著設定。這只是讓 App 接受手勢輸入，範例場景不會顯示手的模型。
 
 ## 1. 檢查環境
 1. 讀 `ProjectSettings/ProjectVersion.txt` 的 `m_EditorVersion`。**低於 6000.3 就停止**，請使用者先升級 Unity。
@@ -166,10 +171,23 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
      | `  isPassthroughCameraAccessEnabled:` | `1` |
    - 改完後重新讀檔，確認 manifest 仍是合法的 XML，而且上面 6 個項目都在、沒有重複。
    - 一鍵設定是由使用者自己在 Unity 裡按的（第 4 步沒辦法執行，或有步驟失敗後重試），也一樣要做這一步。請使用者按完後關閉 Unity 並告訴你，再由你補上。
+8. **手勢追蹤**（接在第 7 點後面做，Unity 一樣要關著）：照第 0 步的答案設定。一鍵設定預設是只用手把。
+   - `Assets/Oculus/OculusProjectConfig.asset` 的 `  handTrackingSupport:`：「開啟」改成 `1`，「只用手勢」改成 `2`，「不開啟」改成 `0`。
+   - 選「開啟」或「只用手勢」時，在 `Assets/Plugins/Android/AndroidManifest.xml` 的 `</manifest>` 前面加入下面兩行，已經有相同 `android:name` 的就跳過。「只用手勢」時，`android:required` 改成 `"true"`。
+     ```xml
+       <uses-permission android:name="com.oculus.permission.HAND_TRACKING" />
+       <uses-feature android:name="oculus.software.handtracking" android:required="false" />
+     ```
+   - 選「不開啟」時，manifest 已經有這兩行的話就刪掉，避免設定互相矛盾。
+   - 改完後一樣重新讀檔，確認 manifest 仍是合法的 XML。
+9. **關掉 URP 的 HDR**（接在第 8 點後面做，Unity 一樣要關著；專案不是 URP 就跳過）：Quest 上 URP 開 HDR 時，畫面沒有 alpha 通道。SDK 在使用者走到遊玩區域邊界時，會把虛擬畫面變透明讓現實畫面透出來，有 HDR 時**現實畫面透不出來，只會看到一片黑**。打包、定位都正常，很難看出原因。
+   - 找 Android 用的 Render Pipeline asset：`ProjectSettings/QualitySettings.asset` 裡 `m_PerPlatformDefaultQuality` 的 `Android: N`，代表第 N 個（從 0 開始）品質等級；那個等級的 `customRenderPipeline` 有值，就用它的 guid；沒有值，就用 `ProjectSettings/GraphicsSettings.asset` 的 `m_CustomRenderPipeline`。拿 guid 到 `Assets/` 底下的 `.meta` 找出對應的 `.asset`。
+   - 把那個 `.asset` 裡的 `  m_SupportsHDR: 1` 改成 `  m_SupportsHDR: 0`，其他不動。
+   - 這個檔案在第 1 步的備份範圍內，回報時列在「內容被改過的 `.asset` 檔」。
 
 ## 5. 回報使用者
 用條列告訴使用者：
-1. **改了什麼**：manifest 改了哪幾個項目；一鍵設定改了哪些設定（照 `[MultiVR Setup]` 的 log 列出）；第 4 步第 7 點補了哪些權限。最上面「會修改的範圍」列出的 Meta 變動是預期中的，簡短帶過即可，不要當成異常。
+1. **改了什麼**：manifest 改了哪幾個項目；一鍵設定改了哪些設定（照 `[MultiVR Setup]` 的 log 列出）；第 4 步第 7 點補了哪些權限；第 4 步第 8 點的手勢追蹤設成哪一種；第 9 點有沒有關掉 HDR、改的是哪個檔案。最上面「會修改的範圍」列出的 Meta 變動是預期中的，簡短帶過即可，不要當成異常。
    - 用 git 備份的話：列出 `git status --short` 的結果。
    - 手動備份的話：拿 `assets-before-multivr.txt` 比對目前的 `Assets/`，**明確列出新增了哪些檔案**；再拿 `Assets.bak-multivr/` 比對，列出內容被改過的 `.asset` 檔。
    - **怎麼還原**：先關閉 Unity。git 備份照第 1 步第 4 點的指令還原。手動備份則用 `manifest.json.bak-multivr` 蓋回 manifest，用 `ProjectSettings.bak-multivr/` 蓋回 `ProjectSettings/`，用 `Assets.bak-multivr/` 蓋回被改過的 `.asset`，最後刪除剛才列出的新增檔案。
@@ -237,7 +255,7 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
 ## 7. 打包後檢查（使用者說打包好了、問裝得對不對，或說沒有定位時）
 只讀取狀態，不要改專案。`adb` 和 `aapt2` 都在 `<Unity 安裝目錄>/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/` 底下（`platform-tools/`、`build-tools/<版本>/`）。
 
-1. **APK 權限**：`aapt2 dump permissions <apk>`，要有 `horizonos.permission.HEADSET_CAMERA`、`android.permission.CAMERA`、`android.permission.RECORD_AUDIO`、`android.permission.READ_MEDIA_IMAGES`。沒有的話，回去做第 4 步第 7 點，再請使用者重新打包；在頭盔上重開 App 或調整設定都沒有用。
+1. **APK 權限**：`aapt2 dump permissions <apk>`，要有 `horizonos.permission.HEADSET_CAMERA`、`android.permission.CAMERA`、`android.permission.RECORD_AUDIO`、`android.permission.READ_MEDIA_IMAGES`。沒有的話，回去做第 4 步第 7 點，再請使用者重新打包；在頭盔上重開 App 或調整設定都沒有用。安裝時有開啟手勢追蹤的話，還要有 `com.oculus.permission.HAND_TRACKING`，沒有的話回去做第 4 步第 8 點。
 2. **頭盔上的 App**：`adb devices` 確認有連線，再用 `adb shell dumpsys package <applicationIdentifier>` 看 `lastUpdateTime` 是不是最新打包的那一版，以及上面四個權限是不是 `granted=true`。是 `false` 的話，請使用者在頭盔的「設定 ▸ 應用程式 ▸ 權限」開啟。
 3. **執行紀錄**：`adb logcat -d -s Unity`。同一行會重複幾千次，先去除重複再看：
 
@@ -247,6 +265,7 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
    | `Failed to initialize Insight Passthrough` | manifest 少了 `com.oculus.feature.PASSTHROUGH`，做第 4 步第 7 點 |
    | `[NET] WebSocket open` | 已連上伺服器。只有 `connecting` 沒有 `open`，就檢查 IP 和網路 |
    | `[NET] 未送位置：SlamState=Init` | 還沒定位成功，所以還沒送出位置，不是 UDP 壞掉 |
+   | `[SLAM] 第一次定位完成`，但使用者說畫面全黑 | 多半是站在遊玩區域邊界、SDK 切成現實畫面，但 HDR 讓現實畫面透不出來。檢查第 4 步第 9 點。注意 `adb exec-out screencap` 截圖本來就會把現實畫面拍成黑色，不能用截圖判斷 |
    | `You are trying to read Input using the UnityEngine.Input class` | 場景還在用舊版輸入模組，做第 6 節第 5 點 |
    | `The referenced script on this Behaviour (Game Object 'UI') is missing` 共 2 次 | 範例場景的已知問題，不影響功能 |
 
