@@ -2291,7 +2291,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 255579800843472446, guid: dbef9079700f54e4f923b11972b616bc, type: 3}
       propertyPath: permissions.Array.size
-      value: 7
+      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 255579800843472446, guid: dbef9079700f54e4f923b11972b616bc, type: 3}
       propertyPath: permissions.Array.data[0].request
@@ -2314,23 +2314,11 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 255579800843472446, guid: dbef9079700f54e4f923b11972b616bc, type: 3}
-      propertyPath: permissions.Array.data[6].request
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 255579800843472446, guid: dbef9079700f54e4f923b11972b616bc, type: 3}
       propertyPath: permissions.Array.data[5].displayName
-      value: Read Images
-      objectReference: {fileID: 0}
-    - target: {fileID: 255579800843472446, guid: dbef9079700f54e4f923b11972b616bc, type: 3}
-      propertyPath: permissions.Array.data[6].displayName
       value: Record Audio
       objectReference: {fileID: 0}
     - target: {fileID: 255579800843472446, guid: dbef9079700f54e4f923b11972b616bc, type: 3}
       propertyPath: permissions.Array.data[5].permissionKey
-      value: android.permission.READ_MEDIA_IMAGES
-      objectReference: {fileID: 0}
-    - target: {fileID: 255579800843472446, guid: dbef9079700f54e4f923b11972b616bc, type: 3}
-      propertyPath: permissions.Array.data[6].permissionKey
       value: android.permission.RECORD_AUDIO
       objectReference: {fileID: 0}
     - target: {fileID: 255579800843472446, guid: dbef9079700f54e4f923b11972b616bc, type: 3}

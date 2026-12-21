@@ -149,14 +149,12 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
      - 執行後確認 adb 已經不在了。
    - 第一次執行 Unity 之前 adb **已經**在執行：可能是使用者自己在用，不要結束它，改在第 5 步回報時提醒使用者。
 7. **補上相機等權限**（一鍵設定成功後一定要做，Unity 要關著）：一鍵設定產生的 `Assets/Plugins/Android/AndroidManifest.xml` 會取代 SDK 自帶的 manifest，但裡面沒有相機權限。Meta 的設定工具是看「目前開啟的場景」有沒有相機元件來決定要不要加，而 batchmode 沒有開啟場景。**漏掉這一步，打包和安裝都會成功，但頭盔永遠無法定位，也不會跳出相機權限視窗。** 兩個檔案都要改，只補缺少的，其他內容不動：
-   - `Assets/Plugins/Android/AndroidManifest.xml`：在 `</manifest>` 前面加入下列項目，已經有相同 `android:name` 的就跳過。這份清單和 SDK 自帶的 `Library/PackageCache/com.unity.multivr@*/Runtime/Plugins/Android/AndroidManifest.xml` 一致；補完後拿兩份比對，SDK 那份有的 `uses-permission` 這份都要有。`HEADSET_CAMERA` 和 `CAMERA` 缺一個都不會定位；缺 `RECORD_AUDIO` 的話，SDK 啟動時的權限檢查不會通過，**不會連線伺服器**。`READ_MEDIA_IMAGES` 只是為了跟 SDK 自帶的 manifest 一致，SDK 執行時不會請求這個權限。
+   - `Assets/Plugins/Android/AndroidManifest.xml`：在 `</manifest>` 前面加入下列項目，已經有相同 `android:name` 的就跳過。這份清單和 SDK 自帶的 `Library/PackageCache/com.unity.multivr@*/Runtime/Plugins/Android/AndroidManifest.xml` 一致；補完後拿兩份比對，SDK 那份有的 `uses-permission` 這份都要有。`HEADSET_CAMERA` 和 `CAMERA` 缺一個都不會定位；缺 `RECORD_AUDIO` 的話，SDK 啟動時的權限檢查不會通過，**不會連線伺服器**。SDK 不需要圖片（`READ_MEDIA_IMAGES`）或儲存空間權限，不要加。
      ```xml
        <uses-feature android:name="com.oculus.feature.PASSTHROUGH" android:required="true" />
        <uses-permission android:name="horizonos.permission.HEADSET_CAMERA" />
        <uses-permission android:name="android.permission.CAMERA" />
        <uses-permission android:name="android.permission.RECORD_AUDIO" />
-       <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
-       <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
        <uses-permission android:name="com.oculus.permission.EYE_TRACKING" />
        <uses-permission android:name="com.oculus.permission.USE_SCENE" />
        <uses-permission android:name="com.oculus.permission.USE_ANCHOR_API" />
@@ -169,7 +167,7 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
      | `  sceneSupport:` | `1` |
      | `  _insightPassthroughSupport:` | `2` |
      | `  isPassthroughCameraAccessEnabled:` | `1` |
-   - 改完後重新讀檔，確認 manifest 仍是合法的 XML，而且上面 9 個項目都在、沒有重複。
+   - 改完後重新讀檔，確認 manifest 仍是合法的 XML，而且上面 7 個項目都在、沒有重複。
    - 一鍵設定是由使用者自己在 Unity 裡按的（第 4 步沒辦法執行，或有步驟失敗後重試），也一樣要做這一步。請使用者按完後關閉 Unity 並告訴你，再由你補上。
 8. **手勢追蹤**（接在第 7 點後面做，Unity 一樣要關著）：照第 0 步的答案設定。一鍵設定預設是只用手把。
    - `Assets/Oculus/OculusProjectConfig.asset` 的 `  handTrackingSupport:`：「開啟」改成 `1`，「只用手勢」改成 `2`，「不開啟」改成 `0`。
