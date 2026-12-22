@@ -167,6 +167,7 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
      | `  sceneSupport:` | `1` |
      | `  _insightPassthroughSupport:` | `2` |
      | `  isPassthroughCameraAccessEnabled:` | `1` |
+   - **從舊版更新時**（第 2 步第 2 點的 `com.unity.multivr` 原本就存在）：v1.0.0 的安裝步驟會在 `Assets/Plugins/Android/AndroidManifest.xml` 加入 `android.permission.READ_MEDIA_IMAGES` 和 `android.permission.READ_EXTERNAL_STORAGE`，SDK 已經不需要，把這兩行 `uses-permission` 刪掉。這是本步驟唯一要刪除的內容，其他項目照樣只補不刪。
    - 改完後重新讀檔，確認 manifest 仍是合法的 XML，而且上面 7 個項目都在、沒有重複。
    - 一鍵設定是由使用者自己在 Unity 裡按的（第 4 步沒辦法執行，或有步驟失敗後重試），也一樣要做這一步。請使用者按完後關閉 Unity 並告訴你，再由你補上。
 8. **手勢追蹤**（接在第 7 點後面做，Unity 一樣要關著）：照第 0 步的答案設定。一鍵設定預設是只用手把。
@@ -185,7 +186,7 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
 
 ## 5. 回報使用者
 用條列告訴使用者：
-1. **改了什麼**：manifest 改了哪幾個項目；一鍵設定改了哪些設定（照 `[MultiVR Setup]` 的 log 列出）；第 4 步第 7 點補了哪些權限；第 4 步第 8 點的手勢追蹤設成哪一種；第 9 點有沒有關掉 HDR、改的是哪個檔案。最上面「會修改的範圍」列出的 Meta 變動是預期中的，簡短帶過即可，不要當成異常。
+1. **改了什麼**：manifest 改了哪幾個項目；一鍵設定改了哪些設定（照 `[MultiVR Setup]` 的 log 列出）；第 4 步第 7 點補了哪些權限、從舊版更新時刪了哪些舊權限；第 4 步第 8 點的手勢追蹤設成哪一種；第 9 點有沒有關掉 HDR、改的是哪個檔案。最上面「會修改的範圍」列出的 Meta 變動是預期中的，簡短帶過即可，不要當成異常。
    - 用 git 備份的話：列出 `git status --short` 的結果。
    - 手動備份的話：拿 `assets-before-multivr.txt` 比對目前的 `Assets/`，**明確列出新增了哪些檔案**；再拿 `Assets.bak-multivr/` 比對，列出內容被改過的 `.asset` 檔。
    - **怎麼還原**：先關閉 Unity。git 備份照第 1 步第 4 點的指令還原。手動備份則用 `manifest.json.bak-multivr` 蓋回 manifest，用 `ProjectSettings.bak-multivr/` 蓋回 `ProjectSettings/`，用 `Assets.bak-multivr/` 蓋回被改過的 `.asset`，最後刪除剛才列出的新增檔案。
@@ -196,6 +197,9 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
    - 選取 `MultiVRComponent/[BuildingBlock] Camera Rig`，在 `MultiVRGIS` 填入伺服器 IP（`Wb_i P`、`Udp_ip`）和 `Map Name`，這些資訊要向 SDK 提供者索取。埠號（`Wb_port`、`Udp_port`）維持預設的 5000、7000 即可。
    - 打包後第一次啟動 App 時，**相機權限要按「允許」**，再看向 ArUco 標記站定約 1 秒。
    - 打包安裝到頭盔後，可以接上電腦請你檢查有沒有裝對（見第 7 節）。
+   - 不論用範例場景還是自己的場景，都要提醒：
+     - **每台頭盔都要先安裝 Lobby（頭盔待機程式）並開著它**，遊戲是由 Lobby 啟動的，沒開 Lobby 後台就叫不起遊戲。下載與安裝見套件 `README.md` 的 Lobby 提醒。
+     - **接上結束遊戲**：工作人員結束遊戲時，SDK 會觸發 `WSMessage_CloseGame`，遊戲要在這裡關閉 App，寫法見套件 `Documentation~/guide/multiplayer.md`〈結束遊戲〉。沒接的話 App 不會關、頭盔回不到 Lobby，場地驗收不會通過。從 v1.0.0 更新、原本用 `OnWSConnectClose` 判斷遊戲結束的，要改成訂閱 `WSMessage_CloseGame`。
    - 完整說明從套件的 `README.md` 目錄開始看，包括物件結構、事件 API 和疑難排解。
    - 提醒使用者：如果打開 Unity 時直接當機，先執行第 4 步第 6 點的 `kill-server` 指令再開一次（回報時把完整路徑填好，讓使用者可以直接貼上執行），不需要還原專案。
 5. **詢問要不要代為放入範例場景**：只有在一鍵設定成功時才問。回報完之後，用問答框一次問以下兩題：
