@@ -179,6 +179,11 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
      | `  _systemLoadingScreenBackground:` | `1` |
 
      最後一項是啟動畫面背景：`0` 是黑色，`1` 是現實畫面。開了現實畫面的 App，Meta 規定不能用黑色背景，打包時會出現 `Black System Splash Screen background is prohibited for MR apps`。一鍵設定執行時還沒開現實畫面，所以不會幫你改。manifest 裡有 `com.oculus.ossplash.background` 而且值是 `black` 的話，也一起改成 `passthrough-contextual`，跟 SDK 自帶的 manifest 一樣。
+   - **只支援 Quest 3 / 3S**：SDK 要用 Quest 3 / 3S 的相機定位，其他機型裝得上但不會定位。一鍵設定預設會勾選所有機型，以下三個地方都要改，只改一個的話，打包時可能又被另外兩個蓋回去：
+     - `Assets/Oculus/OculusProjectConfig.asset` 的 `  targetDeviceTypes:` 改成 `0400000005000000`（Quest 3 是 4、Quest 3S 是 5，每個值是 4 個位元組）。
+     - `Assets/XR/Settings/OpenXR Package Settings.asset` 裡 `featureIdInternal: com.unity.openxr.feature.metaquest` 那個區塊的 `targetDevices:` 清單：`manifestName` 是 `eureka`（Quest 3）和 `quest3s` 的 `enabled` 維持 `1`，其他（`quest`、`quest2`、`cambria` 等）改成 `0`。檔案裡這個區塊可能不只一個，每個都要改。
+     - `Assets/Plugins/Android/AndroidManifest.xml` 的 `com.oculus.supportedDevices`，`android:value` 改成 `quest3|quest3s`，跟 SDK 自帶的 manifest 一樣。
+     更新時也要檢查這三處，已經是這樣就不用改。
    - **從舊版更新時**（第 0 步判斷過）：v1.0.0 的安裝步驟會在 `Assets/Plugins/Android/AndroidManifest.xml` 加入 `android.permission.READ_MEDIA_IMAGES` 和 `android.permission.READ_EXTERNAL_STORAGE`，SDK 已經不需要。但使用者自己的功能可能會用到（例如讀相簿、存截圖），刪之前先在 `Assets/` 底下的 `.cs` 搜尋 `READ_MEDIA_IMAGES`、`READ_EXTERNAL_STORAGE`、`ExternalStorageRead`、`MediaStore`、`NativeGallery`：
      - 都沒找到：把這兩行 `uses-permission` 刪掉。
      - 有找到：先不要刪，列出檔案和行號，用問答框問使用者「刪掉（SDK 不需要）」還是「保留（我的功能會用到）」，不要標「（建議）」。
@@ -280,7 +285,7 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
 ## 7. 打包後檢查（使用者說打包好了、問裝得對不對，或說沒有定位時）
 只讀取狀態，不要改專案。`adb` 和 `aapt2` 都在 `<Unity 安裝目錄>/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/` 底下（`platform-tools/`、`build-tools/<版本>/`）。
 
-1. **APK 權限**：`aapt dump badging <apk>`（在同一個 `build-tools/<版本>/` 底下），`uses-permission` 和 `uses-feature` 都會列出來；`aapt2 dump permissions` 只看得到權限，看不到 `com.oculus.feature.PASSTHROUGH`。要有 `horizonos.permission.HEADSET_CAMERA`、`android.permission.CAMERA`、`android.permission.RECORD_AUDIO`。沒有的話，回去做第 4 步第 7 點，再請使用者重新打包；在頭盔上重開 App 或調整設定都沒有用。安裝時有開啟手勢追蹤的話，還要有 `com.oculus.permission.HAND_TRACKING`，沒有的話回去做第 4 步第 8 點。
+1. **APK 權限**：`aapt dump badging <apk>`（在同一個 `build-tools/<版本>/` 底下），`uses-permission` 和 `uses-feature` 都會列出來；`aapt2 dump permissions` 只看得到權限，看不到 `com.oculus.feature.PASSTHROUGH`。要有 `horizonos.permission.HEADSET_CAMERA`、`android.permission.CAMERA`、`android.permission.RECORD_AUDIO`。沒有的話，回去做第 4 步第 7 點，再請使用者重新打包；在頭盔上重開 App 或調整設定都沒有用。安裝時有開啟手勢追蹤的話，還要有 `com.oculus.permission.HAND_TRACKING`，沒有的話回去做第 4 步第 8 點。支援機型和啟動畫面背景用 `aapt dump xmltree <apk> AndroidManifest.xml` 看：`com.oculus.supportedDevices` 要是 `quest3|quest3s`，`com.oculus.ossplash.background` 要是 `passthrough-contextual`，不是的話回去做第 4 步第 7 點。
 2. **頭盔上的 App**：`adb devices` 確認有連線，再用 `adb shell dumpsys package <applicationIdentifier>` 看 `lastUpdateTime` 是不是最新打包的那一版，以及上面三個權限是不是 `granted=true`。是 `false` 的話，請使用者在頭盔的「設定 ▸ 應用程式 ▸ 權限」開啟。
 3. **執行紀錄**：`adb logcat -d -s Unity`。同一行會重複幾千次，先去除重複再看：
 
