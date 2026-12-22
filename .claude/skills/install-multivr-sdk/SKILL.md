@@ -179,7 +179,7 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
      | `  _systemLoadingScreenBackground:` | `1` |
 
      最後一項是啟動畫面背景：`0` 是黑色，`1` 是現實畫面。開了現實畫面的 App，Meta 規定不能用黑色背景，打包時會出現 `Black System Splash Screen background is prohibited for MR apps`。一鍵設定執行時還沒開現實畫面，所以不會幫你改。manifest 裡有 `com.oculus.ossplash.background` 而且值是 `black` 的話，也一起改成 `passthrough-contextual`，跟 SDK 自帶的 manifest 一樣。
-   - **只支援 Quest 3 / 3S**：SDK 要用 Quest 3 / 3S 的相機定位，其他機型裝得上但不會定位。一鍵設定預設會勾選所有機型，以下三個地方都要改，只改一個的話，打包時可能又被另外兩個蓋回去：
+   - **只支援 Quest 3 / 3S**：SDK 要用 Quest 3 / 3S 的相機定位，其他機型裝得上但不會定位。一鍵設定會把機型改成只有 Quest 3 / 3S，log 裡有一行 `[MultiVR Setup] 目標機型`。這裡只要確認以下三個地方都是這樣，沒改到的補上（例如那一步失敗，或用的是還沒有這一步的舊版 SDK）。只改一個的話，打包時可能又被另外兩個蓋回去：
      - `Assets/Oculus/OculusProjectConfig.asset` 的 `  targetDeviceTypes:` 改成 `0400000005000000`（Quest 3 是 4、Quest 3S 是 5，每個值是 4 個位元組）。
      - `Assets/XR/Settings/OpenXR Package Settings.asset` 裡 `featureIdInternal: com.unity.openxr.feature.metaquest` 那個區塊的 `targetDevices:` 清單：`manifestName` 是 `eureka`（Quest 3）和 `quest3s` 的 `enabled` 維持 `1`，其他（`quest`、`quest2`、`cambria` 等）改成 `0`。檔案裡這個區塊可能不只一個，每個都要改。
      - `Assets/Plugins/Android/AndroidManifest.xml` 的 `com.oculus.supportedDevices`，`android:value` 改成 `quest3|quest3s`，跟 SDK 自帶的 manifest 一樣。

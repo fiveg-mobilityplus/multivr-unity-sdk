@@ -63,6 +63,7 @@
    - Color Space 設為 Linear、Scripting Backend 設為 IL2CPP、只用 ARM64、最低 API 32
    - XR Plug-in Management 的 Android 分頁啟用 OpenXR
    - OpenXR 啟用 Meta Quest Support、Meta XR Feature、Meta XR Foveation，以及 Oculus Touch 與 Meta Quest Touch Plus 控制器
+   - 目標機型只留 Quest 3 / 3S：定位要用它們的相機，其他機型裝得上但不會定位
    - 修正 Meta Project Setup Tool 的必要（Required）項目，不會安裝 Meta XR Simulator 等選用工具
 
    有步驟失敗時，照[手動設定](#一鍵設定失敗時的手動步驟)處理。
@@ -108,7 +109,11 @@ SDK 不需要圖片（`READ_MEDIA_IMAGES`）或儲存空間（`READ_EXTERNAL_STO
 4. 同一頁左邊的 **OpenXR**，一樣在 Android 分頁：
    - Interaction Profiles 加入 **Oculus Touch Controller Profile**、**Meta Quest Touch Plus Controller Profile**。
    - OpenXR Feature Groups 勾選 **Meta Quest Support**、**Meta XR Feature**、**Meta XR Foveation**。
-5. **Meta ▸ Tools ▸ Project Setup Tool**：切到 Android，按 **Fix All**，重複按到沒有紅色項目為止。
+5. **目標機型只留 Quest 3、Quest 3S**，三個地方都要改：
+   - 第 4 點的 OpenXR 頁面，**Meta Quest Support** 旁的齒輪：Target Devices 只勾 **Quest 3**、**Quest 3S**。
+   - 在 Project 視窗選取 `Assets/Oculus/OculusProjectConfig.asset`：Target Devices 只勾 **Quest 3**、**Quest 3S**。
+   - `Assets/Plugins/Android/AndroidManifest.xml` 已經存在的話，把 `com.oculus.supportedDevices` 的值改成 `quest3|quest3s`。
+6. **Meta ▸ Tools ▸ Project Setup Tool**：切到 Android，按 **Fix All**，重複按到沒有紅色項目為止。
 
 ### 不要做的事
 
