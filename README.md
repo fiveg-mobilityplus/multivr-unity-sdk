@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <td>靠牆自動透視</td>
-      <td>玩家靠近場地牆面或柱子時，自動調整透視透明度，讓玩家看到現實環境。</td>
+      <td>玩家靠近場地牆面或柱子時，虛擬畫面自動變透明，讓玩家看到現實環境。</td>
     </tr>
     <tr>
       <td>一鍵專案設定</td>
@@ -44,6 +44,8 @@
 
 > **開遊戲前，每台頭盔都必須先安裝 Lobby，並且開著 Lobby。** 遊戲是由 Lobby（頭盔待機程式 `com.quest.lobby`）啟動的，沒開 Lobby，後台就叫不起遊戲。從 [Lobby 資料夾](https://drive.google.com/drive/folders/1_5ZGR_VnQJ6P9skGZ-Hs-CQEoCzxDGWa?usp=sharing)（Google Drive）整個下載，安裝方式見 [Lobby 安裝與使用](https://github.com/fiveg-mobilityplus/fiveg-MultiVRPlugin/blob/main/docs/guide/lobby.md)。
 
+> **遊戲必須自己關閉 App。** 工作人員結束遊戲時，SDK 會觸發 `WSMessage_CloseGame`，請在這個事件裡關閉 App，寫法見[結束遊戲](Documentation~/guide/multiplayer.md#結束遊戲)。沒接的話 App 不會關、頭盔回不到 Lobby，場地驗收不會通過。從 1.0.0 更新、原本用 `OnWSConnectClose` 關閉 App 的，要改成 `WSMessage_CloseGame`。
+
 ## 目錄
 
 | 想找的內容 | 章節 |
@@ -59,4 +61,4 @@
 
 ## 技術支援
 
-回報問題時，請附上 Unity 版本、SDK 版本、頭盔型號，以及 `adb logcat -s Unity` 的 log。
+回報問題時，請附上 Unity 版本、SDK 版本、頭盔型號，以及用 `adb logcat -d -s Unity > unity.log` 存下來的 `unity.log`。請在問題發生後、頭盔重開機之前執行。

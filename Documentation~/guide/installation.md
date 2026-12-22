@@ -101,6 +101,8 @@ SDK 不需要圖片（`READ_MEDIA_IMAGES`）或儲存空間（`READ_EXTERNAL_STO
 
 為了避免之後 Meta 的工具更新 manifest 時又移除權限，請在 `OculusProjectConfig` 啟用 Anchor、Scene、Passthrough 與 Passthrough Camera Access。
 
+同一個 `OculusProjectConfig` 的 **System Splash Screen Background** 要是 **Passthrough (Contextual)**。開了現實畫面的 App，Meta 規定啟動畫面背景不能是黑色，否則打包時會出現 `Black System Splash Screen background is prohibited for MR apps`。在 Inspector 打開 Passthrough Support 時會自動改好；如果它仍是 Black 而且無法選取，把 Passthrough Support 先改成 None 再改回 Required 即可。manifest 裡已經有 `com.oculus.ossplash.background` 而且值是 `black` 的話，改成 `passthrough-contextual`。
+
 ### 一鍵設定失敗時的手動步驟
 
 1. **File ▸ Build Profiles**：切換到 Android。

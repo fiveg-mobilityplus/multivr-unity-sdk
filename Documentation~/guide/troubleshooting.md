@@ -4,7 +4,7 @@
 
 ## Log 說明
 
-用 `adb logcat -s Unity` 查看。同一行可能重複很多次，請先過濾再判讀。
+用 `adb logcat -s Unity` 即時查看，按 Ctrl+C 結束。要存成檔案（例如回報問題時附上），改用 `adb logcat -d -s Unity > unity.log`，會把目前的 log 存下來後自動結束。同一行可能重複很多次，請先過濾再判讀。
 
 | 內容 | 意思 |
 |--------|------|

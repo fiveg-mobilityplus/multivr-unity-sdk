@@ -4,7 +4,8 @@
 - 移除用不到的圖片／儲存空間權限（READ_MEDIA_IMAGES、READ_EXTERNAL_STORAGE）。
 - 工作人員結束遊戲（後台送 `headset_game_backend_command` 的 `disconnect`）時，現在會觸發 `WSMessage_CloseGame`，跟 Unreal 版一樣；請在這個事件裡關閉 App，見 `Documentation~/guide/multiplayer.md`〈結束遊戲〉。以前觸發的是 `OnWSConnectClose`，現在 `OnWSConnectClose` 只代表與後台的連線關閉：**原本用 `OnWSConnectClose` 關閉 App 的，要改成訂閱 `WSMessage_CloseGame`**。照舊版文件用 `OnWSOnMeesage` 比對 `disconnect` 的寫法仍然有效。
 - 一鍵設定（MultiVR ▸ 設定專案）新增「目標機型」：只留 Quest 3 / 3S，同時改 OpenXR Meta Quest Support、`OculusProjectConfig`、已存在的 `AndroidManifest.xml`。定位要用 Quest 3 / 3S 的相機，其他機型裝得上但不會定位。
-- README 補上 Lobby（頭盔待機程式）的下載與安裝連結。
+- README 補上 Lobby（頭盔待機程式）的下載與安裝連結、「遊戲必須自己關閉 App」提醒；回報問題改附 `adb logcat -d` 存下的 log 檔。
+- 安裝說明〈核對權限〉補上啟動畫面背景要設成 Passthrough (Contextual)。
 - AI 安裝 skill：從舊版更新時刪掉 manifest 裡的兩個舊權限（使用者程式碼有用到時先問）、找出用到 `OnWSConnectClose` 的程式碼；完成回報時提醒安裝 Lobby、接上結束遊戲（`WSMessage_CloseGame`）。更新時保留上次的備份和 log、備份 `AndroidManifest.xml`、沿用目前的手勢追蹤設定和舊範例場景填的伺服器資訊；文件改給 GitHub 網址。另外補上啟動畫面背景改成現實畫面（Meta 規定 MR App 不能用黑色）、支援機型只留 Quest 3 / 3S（拿掉 Quest、Quest 2、Quest Pro）、列出更多無害的 log 訊息、改用 `aapt dump badging` 檢查 APK。
 
 ## [1.0.0] - 2026-12-14
