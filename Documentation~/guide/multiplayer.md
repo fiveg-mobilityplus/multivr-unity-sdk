@@ -64,7 +64,7 @@ public class MultiVRQuitHandler : MonoBehaviour
 }
 ```
 
-> 舊版 SDK 收到結束指令時不會觸發 `WSMessage_CloseGame`，只能從 `OnWSOnMeesage` 自行比對 `headset_game_backend_command` 的 `disconnect`。這個寫法在新版仍然有效，但建議改用上面的事件。
+> 舊版 SDK（1.0.0）收到結束指令時觸發的是 `OnWSConnectClose`，跟連線中斷分不開，所以當時建議從 `OnWSOnMeesage` 自行比對 `headset_game_backend_command` 的 `disconnect`。這個寫法在新版仍然有效，但建議改用上面的事件。原本用 `OnWSConnectClose` 關閉 App 的，新版一定要改成 `WSMessage_CloseGame`，否則結束遊戲時 App 不會關。
 
 App 可能在收到指令後立即關閉，需要保存的資料請在遊戲進行中就保存。場地驗收時，請確認從操作頁面結束遊戲後 App 會關閉。
 
