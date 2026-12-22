@@ -1,0 +1,37 @@
+# Log
+
+[← 返回文件首頁](../../README.md#目錄)
+
+## Log 說明
+
+用 `adb logcat -s Unity` 查看。同一行可能重複很多次，請先過濾再判讀。
+
+| 內容 | 意思 |
+|--------|------|
+| `Permission not allow. Skipping update.` 持續出現 | 缺少相機權限。玩家按下「允許」之前短暫出現是正常的 |
+| `Failed to initialize Insight Passthrough` | manifest 缺少 `com.oculus.feature.PASSTHROUGH` |
+| `[NET] WebSocket open` | 已連上後台。只有 `connecting` 而沒有 `open`，請檢查位址與網路 |
+| `[NET] 未送位置：SlamState=Init` | 還沒定位成功，所以還沒送出位置，不代表 UDP 有問題 |
+| `[SLAM] 第一次定位完成` | 首次定位成功 |
+
+---
+
+## 疑難排解
+
+| 症狀 | 可能原因／處理 |
+|------|-----------------|
+| 套件下載失敗 | 檢查 [OpenUPM 設定](installation.md#安裝步驟)，並確認網路能連到 GitHub 與 `package.openupm.com` |
+| 選單沒有出現 **MultiVR** | Console 有編譯錯誤，先排除錯誤再重新開啟專案 |
+| 打包時出現 OpenXR 或 Linear 相關錯誤 | 執行 **MultiVR ▸ 設定專案**，或照[手動步驟](installation.md#一鍵設定失敗時的手動步驟)調整 |
+| 啟動後沒有跳出相機權限視窗，也無法定位 | APK 缺少相機權限，[補上權限](installation.md#核對權限)後重新打包 |
+| 已允許權限，仍一直無法定位 | 看向牆面標記站定，頭部不要太歪（左右傾斜 15° 以內、俯仰 30° 以內）。再確認 `Map Name` 與後台一致，標記在 `Max Detect Distance` 範圍內 |
+| 一直連不上後台 | SDK 會嘗試連線 5 次。確認位址與網路後，重新啟動 App |
+| 遊戲中途與後台斷線 | SDK 不會自動重連，請重新啟動 App |
+| 結束遊戲後 App 沒有關閉 | 確認場景已接上結束遊戲的處理，見[結束遊戲](multiplayer.md#結束遊戲) |
+| 看不到其他玩家 | 確認兩台頭盔都已完成定位，`Udp_ip` 是 IP 位址，且防火牆開放 UDP 7000 |
+| 走到場地邊界時畫面變黑 | 使用 URP 時[關閉 HDR](installation.md#安裝步驟)。頭盔截圖本來就會把現實畫面拍成黑色，請戴上頭盔確認 |
+| 出現 `You are trying to read Input using the UnityEngine.Input class` | 選取場景的 `EventSystem`，按下 **Replace with InputSystemUIInputModule** |
+| 範例場景的 `UI` 物件有 2 個 Missing Script | 已知問題，不影響功能。其他物件也有時，請確認 SDK 沒有編譯錯誤 |
+| Unity 一開啟就當機，錯誤模組是 `OVRPlugin.dll` | 可能是殘留的 adb 造成。執行 `adb kill-server` 後重新開啟 Unity，會中斷目前的 adb 連線 |
+
+[← 返回文件首頁](../../README.md#目錄)

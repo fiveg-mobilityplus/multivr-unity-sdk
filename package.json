@@ -3,7 +3,7 @@
   "displayName": "MultiVR",
   "version": "1.0.0",
   "description": "Multiplayer VR positioning and synchronization plugin. Supports Meta XR, VIVE OpenXR, and NativeWebSocket. Designed for high-performance spatial alignment in shared VR environments.",
-  "unity": "6000.0",
+  "unity": "6000.3",
   "keywords": [
     "multiVR",
     "multi"

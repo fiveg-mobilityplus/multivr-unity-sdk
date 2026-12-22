@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="670" viewBox="0 0 920 670" role="img" aria-labelledby="title desc">
+  <title id="title">Unity SDK 安裝流程</title>
+  <desc id="desc">依序備份專案、加入 OpenUPM、安裝 SDK、執行一鍵設定、補上相機權限、關閉 URP HDR，最後用範例場景驗證。</desc>
+  <style>text{font-family:"Segoe UI","Microsoft JhengHei","PingFang TC",sans-serif;font-size:20px;fill:#e3e8ee}.title{font-size:23px;font-weight:700}.heading{font-size:25px;font-weight:700;fill:#f4f8fc}.node{fill:#202c39;stroke:#81909f;stroke-width:2}.game{fill:#d9edff;stroke:#70b7fa;stroke-width:2}.content{fill:#d9edff;stroke:#ef4444;stroke-width:3}.dark{fill:#10243b}.group{fill:#172537;stroke:#455a72;stroke-width:1.5}.wire{fill:none;stroke:#a9c2d8;stroke-width:2.5;stroke-linejoin:round;marker-end:url(#arrow)}.two{marker-start:url(#arrow)}</style>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#a9c2d8"/></marker></defs>
+  <rect width="920" height="670" rx="14" fill="#101b2a"/>
+  <rect class="node" x="25" y="22" width="560" height="62" rx="10"/>
+  <text x="305.0" y="61.0" text-anchor="middle" class="title">① 確認 Unity 版本，備份專案</text>
+  <rect class="node" x="25" y="116" width="560" height="62" rx="10"/>
+  <text x="305.0" y="155.0" text-anchor="middle" class="title">② 在 manifest.json 加入 OpenUPM</text>
+  <path class="wire" d="M305 86V112"/>
+  <rect class="node" x="25" y="210" width="560" height="62" rx="10"/>
+  <text x="305.0" y="249.0" text-anchor="middle" class="title">③ 用 Package Manager 安裝 SDK</text>
+  <path class="wire" d="M305 180V206"/>
+  <rect class="node" x="25" y="304" width="560" height="62" rx="10"/>
+  <text x="305.0" y="343.0" text-anchor="middle" class="title">④ 執行 MultiVR ▸ 設定專案</text>
+  <path class="wire" d="M305 274V300"/>
+  <rect class="node" x="25" y="398" width="560" height="62" rx="10"/>
+  <text x="305.0" y="437.0" text-anchor="middle" class="title">⑤ 核對 AndroidManifest 的權限</text>
+  <path class="wire" d="M305 368V394"/>
+  <rect class="node" x="25" y="492" width="560" height="62" rx="10"/>
+  <text x="305.0" y="531.0" text-anchor="middle" class="title">⑥ 使用 URP 時關閉 HDR</text>
+  <path class="wire" d="M305 462V488"/>
+  <rect class="game" x="25" y="586" width="560" height="62" rx="10"/>
+  <text x="305.0" y="625.0" text-anchor="middle" class="dark title">⑦ 打包範例場景，確認能完成定位</text>
+  <path class="wire" d="M305 556V582"/>
+  <rect class="node" x="638" y="382" width="257" height="94" rx="10"/>
+  <text x="766.5" y="424.0" text-anchor="middle" class="title">補上缺少的權限</text>
+  <text x="766.5" y="451.0" text-anchor="middle" class="">沒有相機權限無法定位</text>
+  <path class="wire" d="M587 429H634"/>
+  <text x="611" y="415" text-anchor="middle" class="">缺</text>
+  <path class="wire" d="M766 479V523H589"/>
+</svg>

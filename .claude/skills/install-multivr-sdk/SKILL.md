@@ -29,7 +29,7 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
 - **Unity 專案路徑**：預設是目前目錄。確認底下有 `Assets/`、`Packages/manifest.json`、`ProjectSettings/ProjectVersion.txt`，不是的話請使用者指定路徑。
 - **SDK 來源**（二選一）：
   - **tgz 檔**：例如 `com.unity.multivr-1.0.0.tgz` 的路徑。
-  - **Git**：`https://github.com/fiveg-mobilityplus/multivr-unity-sdk.git`，再加上版本 tag（例如 `v1.0.0`）。使用者沒指定版本時，用 `git ls-remote --tags <url>` 找最新的 `vX.Y.Z`，並先跟使用者確認。這是私有 repo，如果 `ls-remote` 認證失敗，告訴使用者要先向 SDK 提供者申請 GitHub 存取權限，或改用 tgz 安裝。
+  - **Git**：`https://github.com/fiveg-mobilityplus/multivr-unity-sdk.git`，再加上版本 tag（例如 `v1.0.0`）。使用者沒指定版本時，用 `git ls-remote --tags <url>` 找最新的 `vX.Y.Z`，並先跟使用者確認。這是公開 repo，不需要 GitHub 帳號。如果 `ls-remote` 失敗，請使用者檢查網路或 proxy，或改用 tgz 安裝。
 - **要不要開啟手勢追蹤**：用問答框問「要開啟手勢追蹤嗎？開啟後不拿手把也能用手操作，例如用手勢叫出 Meta 選單。」選項：
   - 「開啟，手把和手勢都能用」
   - 「不開啟，只用手把」
@@ -124,7 +124,7 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
    ```
    這一步也會把平台切換到 Android。
 3. 檢查 log：
-   - `An error occurred while resolving packages` 或 `Unable to add package`：套件下載失敗。如果是 Git 來源，通常是存取權限或網路問題；如果是 OpenUPM，就是網路被擋。把 log 裡的相關行給使用者看。
+   - `An error occurred while resolving packages` 或 `Unable to add package`：套件下載失敗。如果是 Git 來源，通常是網路問題；如果是 OpenUPM，就是網路被擋。把 log 裡的相關行給使用者看。
    - `error CS`：有編譯錯誤，看錯誤的檔案路徑在哪裡：
      - `Library/PackageCache/com.unity.multivr@...`：SDK 本身的問題，把錯誤行完整列出來，請使用者回報給 SDK 提供者。
      - `Library/PackageCache/<其他套件>@...`：通常是那個套件版本太舊。照第 1 步第 3 點查它的 `minimumVersion`，問使用者要不要升級，同意後改 manifest 再重跑一次驗證。
@@ -140,7 +140,7 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
    ```
    - exit code 0 代表全部成功；1 代表有步驟失敗；其他值（例如 `-1073740791`）代表 Unity 異常結束，不能當成設定成功。
    - 在 log 裡找 `[MultiVR Setup]` 開頭的行，裡面有每一步的結果，包括切換平台、Player 設定、啟用 OpenXR、啟用 Meta Quest 功能、修正 Meta Project Setup 的必要項目。失敗的步驟會附上原因和手動做法，照實轉告使用者。
-   - log 出現 `executeMethod method MultiVR.EditorTools.ProjectSetup.RunBatch not found`：代表安裝的 SDK 版本太舊，還沒有一鍵設定功能。改成在第 5 步列出手動設定步驟（見 README 的「專案設定」）。
+   - log 出現 `executeMethod method MultiVR.EditorTools.ProjectSetup.RunBatch not found`：代表安裝的 SDK 版本太舊，還沒有一鍵設定功能。改成在第 5 步列出手動設定步驟（見套件 `Documentation~/guide/installation.md` 的「一鍵設定失敗時的手動步驟」）。
    - 編譯沒通過時，不要執行這一步。
 6. **清掉殘留的 adb**（不管前面成功或失敗，最後一次執行 Unity 之後都要做）：batchmode 的 Unity 結束後，adb 會留在背景，使用者接著打開 Unity 時可能會在載入 `OVRPlugin.dll` 時直接當機，看起來就像專案被裝壞了。
    - 第一次執行 Unity 之前 adb **沒有**在執行：現在的 adb 是這一步留下的，直接重設，不用問使用者。之後 Unity 需要時會自己重新啟動 adb。
@@ -169,7 +169,7 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
      | `  sceneSupport:` | `1` |
      | `  _insightPassthroughSupport:` | `2` |
      | `  isPassthroughCameraAccessEnabled:` | `1` |
-   - 改完後重新讀檔，確認 manifest 仍是合法的 XML，而且上面 6 個項目都在、沒有重複。
+   - 改完後重新讀檔，確認 manifest 仍是合法的 XML，而且上面 9 個項目都在、沒有重複。
    - 一鍵設定是由使用者自己在 Unity 裡按的（第 4 步沒辦法執行，或有步驟失敗後重試），也一樣要做這一步。請使用者按完後關閉 Unity 並告訴你，再由你補上。
 8. **手勢追蹤**（接在第 7 點後面做，Unity 一樣要關著）：照第 0 步的答案設定。一鍵設定預設是只用手把。
    - `Assets/Oculus/OculusProjectConfig.asset` 的 `  handTrackingSupport:`：「開啟」改成 `1`，「只用手勢」改成 `2`，「不開啟」改成 `0`。
@@ -193,12 +193,12 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
    - **怎麼還原**：先關閉 Unity。git 備份照第 1 步第 4 點的指令還原。手動備份則用 `manifest.json.bak-multivr` 蓋回 manifest，用 `ProjectSettings.bak-multivr/` 蓋回 `ProjectSettings/`，用 `Assets.bak-multivr/` 蓋回被改過的 `.asset`，最後刪除剛才列出的新增檔案。
 2. **驗證與設定結果**：編譯結果，以及一鍵設定每一步的結果。
 3. **剩下要手動做的事**：只有在一鍵設定沒有執行或有步驟失敗時才需要。請使用者打開 Unity，按 `MultiVR ▸ 設定專案` 再試一次；還是失敗的話，就照 log 裡提供的手動做法處理。
-4. **下一步怎麼開始用**：先說明範例場景只是用來確認安裝、伺服器連線和定位正常的範例，不是一定要用它。使用者已經有自己的場景的話，照套件 `README.md` 第 4 節「整合到自己的場景」，把 `manager.prefab` 和 Camera Rig 的物件結構加進自己的場景即可；但建議第一次先用範例場景跑通，再整合到自己的場景。用範例場景的步驟：
+4. **下一步怎麼開始用**：先說明範例場景只是用來確認安裝、伺服器連線和定位正常的範例，不是一定要用它。使用者已經有自己的場景的話，照套件 `Documentation~/guide/headset.md`「快速開始」，把 `manager.prefab` 和 Camera Rig 的物件結構加進自己的場景即可；但建議第一次先用範例場景跑通，再整合到自己的場景。用範例場景的步驟：
    - 把 `Packages/MultiVR/Runtime/SampleScene.unity` 複製到 `Assets/` 再開啟。請在 Unity 編輯器裡用 Ctrl+D 或拖曳複製，**不要直接複製檔案系統裡的 .meta**，否則會造成 GUID 衝突。
    - 選取 `MultiVRComponent/[BuildingBlock] Camera Rig`，在 `MultiVRGIS` 填入伺服器 IP（`Wb_i P`、`Udp_ip`）和 `Map Name`，這些資訊要向 SDK 提供者索取。埠號（`Wb_port`、`Udp_port`）維持預設的 5000、7000 即可。
    - 打包後第一次啟動 App 時，**相機權限要按「允許」**，再看向 ArUco 標記站定約 1 秒。
    - 打包安裝到頭盔後，可以接上電腦請你檢查有沒有裝對（見第 7 節）。
-   - 完整說明在套件的 `README.md`，包括物件結構、事件 API 和常見問題。
+   - 完整說明從套件的 `README.md` 目錄開始看，包括物件結構、事件 API 和疑難排解。
    - 提醒使用者：如果打開 Unity 時直接當機，先執行第 4 步第 6 點的 `kill-server` 指令再開一次（回報時把完整路徑填好，讓使用者可以直接貼上執行），不需要還原專案。
 5. **詢問要不要代為放入範例場景**：只有在一鍵設定成功時才問。回報完之後，用問答框一次問以下兩題：
    - 「要不要幫你把範例場景放進 Assets/MultiVR/？」選項：

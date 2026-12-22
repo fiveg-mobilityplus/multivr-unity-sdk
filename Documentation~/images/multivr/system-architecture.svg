@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="470" viewBox="0 0 1000 470" role="img" aria-labelledby="title desc">
+  <title id="title">MultiVR Unity SDK 系統架構</title>
+  <desc id="desc">左側每台 Quest 頭盔執行放入 MultiVR SDK 的 Unity 遊戲。右側場地電腦執行操作頁面與場館後台 Local Server。頭盔以 WebSocket 取得標定、地圖與場館指令，以 UDP 交換玩家位置。</desc>
+  <style>text{font-family:"Segoe UI","Microsoft JhengHei","PingFang TC",sans-serif;font-size:20px;fill:#e3e8ee}.title{font-size:23px;font-weight:700}.heading{font-size:25px;font-weight:700;fill:#f4f8fc}.node{fill:#202c39;stroke:#81909f;stroke-width:2}.game{fill:#d9edff;stroke:#70b7fa;stroke-width:2}.content{fill:#d9edff;stroke:#ef4444;stroke-width:3}.dark{fill:#10243b}.group{fill:#172537;stroke:#455a72;stroke-width:1.5}.wire{fill:none;stroke:#a9c2d8;stroke-width:2.5;stroke-linejoin:round;marker-end:url(#arrow)}.two{marker-start:url(#arrow)}</style>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#a9c2d8"/></marker></defs>
+  <rect width="1000" height="470" rx="14" fill="#101b2a"/>
+  <rect class="group" x="20" y="20" width="330" height="430" rx="10"/>
+  <text x="185.0" y="61" text-anchor="middle" class="heading">每台 Quest 頭盔</text>
+  <rect class="group" x="650" y="20" width="330" height="430" rx="10"/>
+  <text x="815.0" y="61" text-anchor="middle" class="heading">場地電腦</text>
+  <rect class="content" x="46" y="96" width="278" height="92" rx="10"/>
+  <text x="185.0" y="137.0" text-anchor="middle" class="dark title">Content APK</text>
+  <text x="185.0" y="164.0" text-anchor="middle" class="dark">頭盔上的 Unity 遊戲</text>
+  <rect class="node" x="46" y="270" width="278" height="150" rx="10"/>
+  <text x="185.0" y="340.0" text-anchor="middle" class="title">MultiVR SDK</text>
+  <text x="185.0" y="367.0" text-anchor="middle" class="">定位、連線、玩家同步</text>
+  <path class="wire two" d="M185 192V266"/>
+  <text x="203" y="236" text-anchor="start" class="">事件與玩家位置</text>
+  <rect class="node" x="676" y="96" width="278" height="92" rx="10"/>
+  <text x="815.0" y="137.0" text-anchor="middle" class="title">操作頁面</text>
+  <text x="815.0" y="164.0" text-anchor="middle" class="">工作人員使用</text>
+  <rect class="node" x="676" y="270" width="278" height="150" rx="10"/>
+  <text x="815.0" y="340.0" text-anchor="middle" class="title">Local Server</text>
+  <text x="815.0" y="367.0" text-anchor="middle" class="">場館後台</text>
+  <path class="wire" d="M815 192V266"/>
+  <text x="833" y="236" text-anchor="start" class="">管理場次</text>
+  <text x="500" y="292" text-anchor="middle" class="">WebSocket 5000</text>
+  <path class="wire two" d="M328 304H672"/>
+  <text x="500" y="330" text-anchor="middle" class="">標定、地圖與場館指令</text>
+  <text x="500" y="374" text-anchor="middle" class="">UDP 7000</text>
+  <path class="wire two" d="M328 386H672"/>
+  <text x="500" y="412" text-anchor="middle" class="">玩家位置</text>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="930" height="400" viewBox="0 0 930 400" role="img" aria-labelledby="title desc">
+  <title id="title">緊急警報 UI 的事件接法</title>
+  <desc id="desc">發出警報時依 Level 顯示 UI 與 Instruction，解除警報時清除所有警報 UI。</desc>
+  <style>text{font-family:"Segoe UI","Microsoft JhengHei","PingFang TC",sans-serif;font-size:20px;fill:#e3e8ee}.title{font-size:23px;font-weight:700}.heading{font-size:25px;font-weight:700;fill:#f4f8fc}.node{fill:#202c39;stroke:#81909f;stroke-width:2}.game{fill:#d9edff;stroke:#70b7fa;stroke-width:2}.content{fill:#d9edff;stroke:#ef4444;stroke-width:3}.dark{fill:#10243b}.group{fill:#172537;stroke:#455a72;stroke-width:1.5}.wire{fill:none;stroke:#a9c2d8;stroke-width:2.5;stroke-linejoin:round;marker-end:url(#arrow)}.two{marker-start:url(#arrow)}</style>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#a9c2d8"/></marker></defs>
+  <rect width="930" height="400" rx="14" fill="#101b2a"/>
+  <rect class="game" x="305" y="22" width="320" height="70" rx="10"/>
+  <text x="465.0" y="52.0" text-anchor="middle" class="dark title">OnEnable</text>
+  <text x="465.0" y="79.0" text-anchor="middle" class="dark">MultiVRGIS.Instance</text>
+  <rect class="node" x="35" y="150" width="415" height="62" rx="10"/>
+  <text x="242.5" y="189.0" text-anchor="middle" class="title">訂閱 OnEmergencyAlert</text>
+  <rect class="node" x="480" y="150" width="415" height="62" rx="10"/>
+  <text x="687.5" y="189.0" text-anchor="middle" class="title">訂閱 OnEmergencyClear</text>
+  <rect class="game" x="35" y="262" width="415" height="100" rx="10"/>
+  <text x="242.5" y="307.0" text-anchor="middle" class="dark title">依 Level 顯示警報 UI</text>
+  <text x="242.5" y="334.0" text-anchor="middle" class="dark">文字使用 Instruction</text>
+  <rect class="game" x="480" y="262" width="415" height="100" rx="10"/>
+  <text x="687.5" y="307.0" text-anchor="middle" class="dark title">清除所有警報 UI</text>
+  <text x="687.5" y="334.0" text-anchor="middle" class="dark">不需要比對 AlertId</text>
+  <path class="wire" d="M400 94V122H242V146"/>
+  <path class="wire" d="M530 94V122H687V146"/>
+  <path class="wire" d="M242 214V258"/>
+  <path class="wire" d="M687 214V258"/>
+</svg>
