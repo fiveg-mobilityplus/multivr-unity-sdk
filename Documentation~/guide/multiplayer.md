@@ -40,10 +40,9 @@ SDK 會自動完成玩家同步，不需要另外寫網路程式：
 
 ## 結束遊戲
 
-從操作頁面結束遊戲時，由內容負責關閉 App。把下列元件放到場景中，收到結束指令時就會呼叫 `Application.Quit()`：
+從操作頁面結束遊戲時，由內容負責關閉 App。把下列元件放到場景中，收到結束指令（`WSMessage_CloseGame`）時就會關閉 App，頭盔回到待機程式：
 
 ```csharp
-using Newtonsoft.Json.Linq;
 using UnityEngine;
 
 public class MultiVRQuitHandler : MonoBehaviour
@@ -53,25 +52,19 @@ public class MultiVRQuitHandler : MonoBehaviour
     void OnEnable()
     {
         gis = MultiVRGIS.Instance;
-        if (gis != null) gis.OnWSOnMeesage += HandleMessage;
+        if (gis != null) gis.WSMessage_CloseGame += HandleCloseGame;
     }
 
     void OnDisable()
     {
-        if (gis != null) gis.OnWSOnMeesage -= HandleMessage;
+        if (gis != null) gis.WSMessage_CloseGame -= HandleCloseGame;
     }
 
-    void HandleMessage(string json)
-    {
-        var message = JObject.Parse(json);
-        if ((string)message["type"] == "headset_game_backend_command"
-            && (string)message["command"] == "disconnect")
-        {
-            Application.Quit();
-        }
-    }
+    void HandleCloseGame() => gis.QuitGame();   // 正式版呼叫 Application.Quit()，在編輯器中停止播放
 }
 ```
+
+> 舊版 SDK 收到結束指令時不會觸發 `WSMessage_CloseGame`，只能從 `OnWSOnMeesage` 自行比對 `headset_game_backend_command` 的 `disconnect`。這個寫法在新版仍然有效，但建議改用上面的事件。
 
 App 可能在收到指令後立即關閉，需要保存的資料請在遊戲進行中就保存。場地驗收時，請確認從操作頁面結束遊戲後 App 會關閉。
 

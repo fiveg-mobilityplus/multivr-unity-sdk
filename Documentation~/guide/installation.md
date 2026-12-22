@@ -85,8 +85,6 @@
 <uses-permission android:name="horizonos.permission.HEADSET_CAMERA" />
 <uses-permission android:name="android.permission.CAMERA" />
 <uses-permission android:name="android.permission.RECORD_AUDIO" />
-<uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
-<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
 <uses-permission android:name="com.oculus.permission.EYE_TRACKING" />
 <uses-permission android:name="com.oculus.permission.USE_SCENE" />
 <uses-permission android:name="com.oculus.permission.USE_ANCHOR_API" />
@@ -97,6 +95,8 @@
 | `HEADSET_CAMERA` 或 `CAMERA` | 無法定位，也不會跳出相機權限視窗 |
 | `RECORD_AUDIO` | 無法使用語音，也可能影響啟動時的權限流程 |
 | `PASSTHROUGH` | 靠近邊界時無法顯示現實環境 |
+
+SDK 不需要圖片（`READ_MEDIA_IMAGES`）或儲存空間（`READ_EXTERNAL_STORAGE`）權限，不要加。加了會在 Android 14 啟動時跳出選取相片的視窗。
 
 為了避免之後 Meta 的工具更新 manifest 時又移除權限，請在 `OculusProjectConfig` 啟用 Anchor、Scene、Passthrough 與 Passthrough Camera Access。
 

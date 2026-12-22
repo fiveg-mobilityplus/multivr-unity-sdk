@@ -9,7 +9,7 @@
 | 事件 | 參數 | 觸發時機 |
 |------|------|----------|
 | `OnWSConnected` | — | 連上後台 |
-| `OnWSConnectClose` | — | 與後台的連線關閉，或後台要求結束這台頭盔的遊戲，見[結束遊戲](multiplayer.md#結束遊戲) |
+| `OnWSConnectClose` | — | 與後台的連線關閉 |
 | `OnWSOnMeesage` | `string` | 收到任何原始訊息，事件名稱的拼字就是 `Meesage` |
 
 > **斷線後不會自動重連。** SDK 只在啟動時嘗試連線 5 次。連線成功後若中斷，請提示玩家重新啟動 App。要判斷連線失敗，請確認 `OnWSConnected` 是否在預期時間內觸發。
@@ -31,7 +31,7 @@
 | `OnWebAction_StartGame` | — | 工作人員按下開始遊戲 |
 | `OnWebAction_PauseGame` | — | 工作人員按下暫停遊戲 |
 | `OnUpdateGameStatus` | `EGameStatus` | 後台更新遊戲狀態 |
-| `WSMessage_CloseGame` | — | 後台要求關閉遊戲，見[結束遊戲](multiplayer.md#結束遊戲) |
+| `WSMessage_CloseGame` | — | 工作人員結束遊戲，後台要求關閉 App，見[結束遊戲](multiplayer.md#結束遊戲) |
 | `WSMessage_StartGame` | `string` × 4、`int` | 後台派發遊戲的訊息，供待機程式使用，一般遊戲內容不需要訂閱 |
 | `OnTemperatureGet` | `int` | 收到場館氣溫 |
 
