@@ -1,6 +1,6 @@
 # 變更紀錄
 
-## [未發布]
+## [1.0.1] - 2026-12-22
 - 移除用不到的圖片／儲存空間權限（READ_MEDIA_IMAGES、READ_EXTERNAL_STORAGE）。
 - 工作人員結束遊戲（後台送 `headset_game_backend_command` 的 `disconnect`）時，現在會觸發 `WSMessage_CloseGame`，跟 Unreal 版一樣；請在這個事件裡關閉 App，見 `Documentation~/guide/multiplayer.md`〈結束遊戲〉。以前觸發的是 `OnWSConnectClose`，現在 `OnWSConnectClose` 只代表與後台的連線關閉。
 - README 補上 Lobby（頭盔待機程式）的下載與安裝連結。

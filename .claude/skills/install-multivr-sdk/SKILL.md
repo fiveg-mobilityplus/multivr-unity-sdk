@@ -28,8 +28,8 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
 ## 0. 先問清楚
 - **Unity 專案路徑**：預設是目前目錄。確認底下有 `Assets/`、`Packages/manifest.json`、`ProjectSettings/ProjectVersion.txt`，不是的話請使用者指定路徑。
 - **SDK 來源**（二選一）：
-  - **tgz 檔**：例如 `com.unity.multivr-1.0.0.tgz` 的路徑。
-  - **Git**：`https://github.com/fiveg-mobilityplus/multivr-unity-sdk.git`，再加上版本 tag（例如 `v1.0.0`）。使用者沒指定版本時，用 `git ls-remote --tags <url>` 找最新的 `vX.Y.Z`，並先跟使用者確認。這是公開 repo，不需要 GitHub 帳號。如果 `ls-remote` 失敗，請使用者檢查網路或 proxy，或改用 tgz 安裝。
+  - **tgz 檔**：例如 `com.unity.multivr-1.0.1.tgz` 的路徑。
+  - **Git**：`https://github.com/fiveg-mobilityplus/multivr-unity-sdk.git`，再加上版本 tag（例如 `v1.0.1`）。使用者沒指定版本時，用 `git ls-remote --tags <url>` 找最新的 `vX.Y.Z`，並先跟使用者確認。這是公開 repo，不需要 GitHub 帳號。如果 `ls-remote` 失敗，請使用者檢查網路或 proxy，或改用 tgz 安裝。
 - **要不要開啟手勢追蹤**：用問答框問「要開啟手勢追蹤嗎？開啟後不拿手把也能用手操作，例如用手勢叫出 Meta 選單。」選項：
   - 「開啟，手把和手勢都能用」
   - 「不開啟，只用手把」
@@ -73,8 +73,8 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
      { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.cysharp.unitask", "com.endel.nativewebsocket"] }
      ```
 2. **dependencies**：設定 `com.unity.multivr`。如果已經存在，代表這次是更新，直接改成新值：
-   - Git：`"com.unity.multivr": "https://github.com/fiveg-mobilityplus/multivr-unity-sdk.git#v1.0.0"`
-   - tgz：先把 tgz 複製到專案的 `Packages/` 資料夾，讓專案自帶這個檔案，換電腦也能用。再設成 `"com.unity.multivr": "file:com.unity.multivr-1.0.0.tgz"`，路徑相對於 `Packages/`。更新版本時，刪掉 `Packages/` 裡的舊 tgz。
+   - Git：`"com.unity.multivr": "https://github.com/fiveg-mobilityplus/multivr-unity-sdk.git#v1.0.1"`
+   - tgz：先把 tgz 複製到專案的 `Packages/` 資料夾，讓專案自帶這個檔案，換電腦也能用。再設成 `"com.unity.multivr": "file:com.unity.multivr-1.0.1.tgz"`，路徑相對於 `Packages/`。更新版本時，刪掉 `Packages/` 裡的舊 tgz。
 3. 其他相依套件（Meta XR、OpenXR、WebRTC、Newtonsoft）會由 SDK 的 package.json 自動帶入，**不要手動加**。
 
 ## 3. 備用方案：手動修改 ProjectSettings/ProjectSettings.asset

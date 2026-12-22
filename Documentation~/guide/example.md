@@ -31,7 +31,7 @@ SDK 內附 Claude Code 的安裝 skill，位於 [`.claude/skills/install-multivr
 在 Unity 專案資料夾開啟 Claude Code，輸入：
 
 ```
-用 https://github.com/fiveg-mobilityplus/multivr-unity-sdk.git 的 v1.0.0 安裝 MultiVR SDK。
+用 https://github.com/fiveg-mobilityplus/multivr-unity-sdk.git 的 v1.0.1 安裝 MultiVR SDK。
 請先讀套件裡的 .claude/skills/install-multivr-sdk/SKILL.md，照著步驟做。
 ```
 

@@ -47,10 +47,10 @@
    已經有 `scopedRegistries` 時，只要把缺少的項目加進去。
 
 3. **安裝 SDK**（二選一）
-   - **Git URL（建議）**：`Window ▸ Package Manager ▸ ＋ ▸ Install package from git URL…`，輸入下列網址。`#v1.0.0` 是版本號，可用版本見[變更紀錄](../../CHANGELOG.md)。
+   - **Git URL（建議）**：`Window ▸ Package Manager ▸ ＋ ▸ Install package from git URL…`，輸入下列網址。`#v1.0.1` 是版本號，可用版本見[變更紀錄](../../CHANGELOG.md)。
 
      ```
-     https://github.com/fiveg-mobilityplus/multivr-unity-sdk.git#v1.0.0
+     https://github.com/fiveg-mobilityplus/multivr-unity-sdk.git#v1.0.1
      ```
 
    - **tgz 檔**：`Window ▸ Package Manager ▸ ＋ ▸ Install package from tarball…`，選擇 `com.unity.multivr-<版本>.tgz`。
