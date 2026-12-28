@@ -36,7 +36,7 @@
   </tbody>
 </table>
 
-開發者負責交付頭盔上的 Android 遊戲 APK（Content）。操作頁面與場館後台（Local Server）由系統方提供。
+開發者負責交付頭盔上的 Android 遊戲 APK（Content），以及場地電腦上的 Windows 遊戲伺服器（[Content Server](Documentation~/guide/content-server.md)）。操作頁面、場館後台（Local Server）與頭盔待機程式（Lobby）由系統方提供。
 
 ## 打包上線前必做
 
@@ -45,7 +45,8 @@
 1. **環境**：需要 Unity 6000.3 以上。頭盔只支援 Meta Quest 3／3S，其他機型無法定位。完整條件見[環境需求](Documentation~/guide/installation.md#環境需求)。
 2. **核對相機權限**：一鍵設定產生的 `AndroidManifest.xml` 可能沒有相機權限，這時頭盔永遠無法定位。做法見[核對權限](Documentation~/guide/installation.md#核對權限)。
 3. **每台頭盔安裝並開著 Lobby**：遊戲是由 Lobby（頭盔待機程式 `com.quest.lobby`）啟動的，沒開 Lobby，後台就叫不起遊戲。從 [Lobby 資料夾](https://drive.google.com/drive/folders/1_5ZGR_VnQJ6P9skGZ-Hs-CQEoCzxDGWa?usp=sharing)（Google Drive）整個下載，安裝方式見 [Lobby 安裝與使用](https://github.com/fiveg-mobilityplus/fiveg-MultiVRPlugin/blob/main/docs/guide/lobby.md)。
-4. **遊戲自己關閉 App**：工作人員結束遊戲時，SDK 會觸發 `WSMessage_CloseGame`，請在這個事件裡關閉 App，寫法見[結束遊戲](Documentation~/guide/multiplayer.md#結束遊戲)。沒接的話 App 不會關、頭盔回不到 Lobby，場地驗收不會通過。從 1.0.0 更新、原本用 `OnWSConnectClose` 關閉 App 的，要改成 `WSMessage_CloseGame`。
+4. **交付 Content Server**：沒有它連上後台，頭盔就不會啟動遊戲。SDK 不包含 Content Server，要由開發者製作，要接收的指令與範例程式見 [Content Server 製作](Documentation~/guide/content-server.md)。
+5. **確認結束遊戲時 App 會關閉**：1.0.2 起 SDK 會自動關閉 App。有訂閱 `WSMessage_CloseGame` 的遊戲則要自己呼叫 `QuitGame()`，否則 App 不會關、頭盔回不到 Lobby。詳見[結束遊戲](Documentation~/guide/multiplayer.md#結束遊戲)。
 
 ## 目錄
 
@@ -54,6 +55,7 @@
 | 系統怎麼運作 | [整合路線](Documentation~/guide/system.md#第一次整合從這裡開始) · [系統架構](Documentation~/guide/system.md#先認識這個系統) · [一場遊戲的時序](Documentation~/guide/system.md#一場遊戲怎麼開始與結束) · [執行時程式與功能](Documentation~/guide/system.md#執行時程式與功能) |
 | 安裝 SDK | [環境需求](Documentation~/guide/installation.md#環境需求) · [安裝步驟](Documentation~/guide/installation.md#安裝步驟) · [更新版本](Documentation~/guide/installation.md#更新版本) · [套件目錄結構](Documentation~/guide/installation.md#目錄結構) |
 | 在 Unity 專案接線 | [場景物件結構](Documentation~/guide/headset.md#1-擺放場景物件) · [單台頭盔快速開始](Documentation~/guide/headset.md#快速開始) · [多人同步](Documentation~/guide/multiplayer.md#顯示其他玩家) · [場館指令](Documentation~/guide/multiplayer.md#接收場館指令) · [結束遊戲](Documentation~/guide/multiplayer.md#結束遊戲) |
+| 製作 Content Server | [流程](Documentation~/guide/content-server.md#一場遊戲的流程) · [要接收的指令](Documentation~/guide/content-server.md#要接收的指令) · [要回報的狀態](Documentation~/guide/content-server.md#要回報的狀態) · [範例程式](Documentation~/guide/content-server.md#範例程式) · [自我檢查](Documentation~/guide/content-server.md#沒有後台時先自我檢查) |
 | 打包與場測 | [打包 Android APK](Documentation~/guide/delivery.md#android-打包) · [場地驗收](Documentation~/guide/delivery.md#場地驗收) · [Log](Documentation~/guide/troubleshooting.md#log-說明) · [疑難排解](Documentation~/guide/troubleshooting.md#疑難排解) |
 | 查功能與參數 | [API](Documentation~/guide/api.md) · [事件](Documentation~/guide/events.md) · [SLAM 定位](Documentation~/guide/slam.md) · [效能設定](Documentation~/guide/xr-performance.md#效能設定) · [Meta XR](Documentation~/guide/xr-performance.md#meta-xr-功能) |
 | Lobby（頭盔待機程式） | [下載](https://drive.google.com/drive/folders/1_5ZGR_VnQJ6P9skGZ-Hs-CQEoCzxDGWa?usp=sharing) · [安裝](https://github.com/fiveg-mobilityplus/fiveg-MultiVRPlugin/blob/main/docs/guide/lobby.md#安裝) · [更換背景圖](https://github.com/fiveg-mobilityplus/fiveg-MultiVRPlugin/blob/main/docs/guide/lobby.md#更換背景圖) · [疑難排解](https://github.com/fiveg-mobilityplus/fiveg-MultiVRPlugin/blob/main/docs/guide/lobby.md#疑難排解) |

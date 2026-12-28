@@ -30,8 +30,8 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
 - **Unity 專案路徑**：預設是目前目錄。確認底下有 `Assets/`、`Packages/manifest.json`、`ProjectSettings/ProjectVersion.txt`，不是的話請使用者指定路徑。
 - **是安裝還是更新**：`Packages/manifest.json` 的 `dependencies` 裡已經有 `com.unity.multivr`，這次就是**更新**。記下來和原本的版本，第 0 步的手勢追蹤、第 1 步的備份、第 4 步第 7 點、第 5、6 步都會用到。
 - **SDK 來源**（二選一）：
-  - **tgz 檔**：例如 `com.unity.multivr-1.0.1.tgz` 的路徑。
-  - **Git**：`https://github.com/fiveg-mobilityplus/multivr-unity-sdk.git`，再加上版本 tag（例如 `v1.0.1`）。使用者沒指定版本時，用 `git ls-remote --tags <url>` 找最新的 `vX.Y.Z`，並先跟使用者確認。這是公開 repo，不需要 GitHub 帳號。如果 `ls-remote` 失敗，請使用者檢查網路或 proxy，或改用 tgz 安裝。
+  - **tgz 檔**：例如 `com.unity.multivr-1.0.2.tgz` 的路徑。
+  - **Git**：`https://github.com/fiveg-mobilityplus/multivr-unity-sdk.git`，再加上版本 tag（例如 `v1.0.2`）。使用者沒指定版本時，用 `git ls-remote --tags <url>` 找最新的 `vX.Y.Z`，並先跟使用者確認。這是公開 repo，不需要 GitHub 帳號。如果 `ls-remote` 失敗，請使用者檢查網路或 proxy，或改用 tgz 安裝。
 - **要不要開啟手勢追蹤**：用問答框問「要開啟手勢追蹤嗎？開啟後不拿手把也能用手操作，例如用手勢叫出 Meta 選單。」選項：
   - 「開啟，手把和手勢都能用」
   - 「不開啟，只用手把」
@@ -79,8 +79,8 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
      { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.cysharp.unitask", "com.endel.nativewebsocket"] }
      ```
 2. **dependencies**：設定 `com.unity.multivr`。更新時（第 0 步判斷過）直接改成新值：
-   - Git：`"com.unity.multivr": "https://github.com/fiveg-mobilityplus/multivr-unity-sdk.git#v1.0.1"`
-   - tgz：先把 tgz 複製到專案的 `Packages/` 資料夾，讓專案自帶這個檔案，換電腦也能用。再設成 `"com.unity.multivr": "file:com.unity.multivr-1.0.1.tgz"`，路徑相對於 `Packages/`。更新版本時，刪掉 `Packages/` 裡的舊 tgz。
+   - Git：`"com.unity.multivr": "https://github.com/fiveg-mobilityplus/multivr-unity-sdk.git#v1.0.2"`
+   - tgz：先把 tgz 複製到專案的 `Packages/` 資料夾，讓專案自帶這個檔案，換電腦也能用。再設成 `"com.unity.multivr": "file:com.unity.multivr-1.0.2.tgz"`，路徑相對於 `Packages/`。更新版本時，刪掉 `Packages/` 裡的舊 tgz。
 3. 其他相依套件（Meta XR、OpenXR、WebRTC、Newtonsoft）會由 SDK 的 package.json 自動帶入，**不要手動加**。
 
 ## 3. 備用方案：手動修改 ProjectSettings/ProjectSettings.asset
@@ -212,18 +212,19 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
    - **怎麼還原**：先關閉 Unity。git 備份照第 1 步第 4 點的指令還原。手動備份則用 `manifest.json.bak-multivr` 蓋回 manifest，用 `ProjectSettings.bak-multivr/` 蓋回 `ProjectSettings/`，用 `Assets.bak-multivr/` 蓋回被改過的 `.asset` 和 `AndroidManifest.xml`，最後刪除剛才列出的新增檔案。
 2. **驗證與設定結果**：編譯結果，以及一鍵設定每一步的結果。
 3. **剩下要手動做的事**：只有在一鍵設定沒有執行或有步驟失敗時才需要。請使用者打開 Unity，按 `MultiVR ▸ 設定專案` 再試一次；還是失敗的話，就照 log 裡提供的手動做法處理。
-4. **下一步怎麼開始用**：套件裡的 `Documentation~` 資料夾在 Unity 的 Project 視窗裡看不到，提到文件時一律給 GitHub 網址：`https://github.com/fiveg-mobilityplus/multivr-unity-sdk/blob/<版本 tag>/<檔案路徑>`，例如 `…/blob/v1.0.1/Documentation~/guide/headset.md`。先說明範例場景只是用來確認安裝、伺服器連線和定位正常的範例，不是一定要用它。使用者已經有自己的場景的話，照 `Documentation~/guide/headset.md`「快速開始」，把 `manager.prefab` 和 Camera Rig 的物件結構加進自己的場景即可；但建議第一次先用範例場景跑通，再整合到自己的場景。下面兩點「自己放範例場景、填伺服器資訊」的步驟，等第 5 點問完、使用者選「不用，我自己來」才講；選了放入的話，就由第 6 節代做，不用講：
+4. **下一步怎麼開始用**：套件裡的 `Documentation~` 資料夾在 Unity 的 Project 視窗裡看不到，提到文件時一律給 GitHub 網址：`https://github.com/fiveg-mobilityplus/multivr-unity-sdk/blob/<版本 tag>/<檔案路徑>`，例如 `…/blob/v1.0.2/Documentation~/guide/headset.md`。先說明範例場景只是用來確認安裝、伺服器連線和定位正常的範例，不是一定要用它。使用者已經有自己的場景的話，照 `Documentation~/guide/headset.md`「快速開始」，把 `manager.prefab` 和 Camera Rig 的物件結構加進自己的場景即可；但建議第一次先用範例場景跑通，再整合到自己的場景。下面兩點「自己放範例場景、填伺服器資訊」的步驟，等第 5 點問完、使用者選「不用，我自己來」才講；選了放入的話，就由第 6 節代做，不用講：
    - 把 `Packages/MultiVR/Runtime/SampleScene.unity` 複製到 `Assets/` 再開啟。請在 Unity 編輯器裡用 Ctrl+D 或拖曳複製，**不要直接複製檔案系統裡的 .meta**，否則會造成 GUID 衝突。
    - 選取 `MultiVRComponent/[BuildingBlock] Camera Rig`，在 `MultiVRGIS` 填入伺服器 IP（`Wb_i P`、`Udp_ip`）和 `Map Name`，這些資訊要向 SDK 提供者索取。埠號（`Wb_port`、`Udp_port`）維持預設的 5000、7000 即可。
    - 打包後第一次啟動 App 時，**相機權限要按「允許」**，再看向 ArUco 標記站定約 1 秒。
    - 打包安裝到頭盔後，可以接上電腦請你檢查有沒有裝對（見第 7 節）。
    - 不論用範例場景還是自己的場景，都要提醒：
      - **每台頭盔都要先安裝 Lobby（頭盔待機程式）並開著它**，遊戲是由 Lobby 啟動的，沒開 Lobby 後台就叫不起遊戲。APK 下載：`https://drive.google.com/drive/folders/1_5ZGR_VnQJ6P9skGZ-Hs-CQEoCzxDGWa?usp=sharing`；安裝說明：`https://github.com/fiveg-mobilityplus/fiveg-MultiVRPlugin/blob/main/docs/guide/lobby.md`。
-     - **接上結束遊戲**：工作人員結束遊戲時，SDK 會觸發 `WSMessage_CloseGame`，遊戲要在這裡關閉 App，寫法見 `Documentation~/guide/multiplayer.md`〈結束遊戲〉（網址結尾加 `#結束遊戲`）。沒接的話 App 不會關、頭盔回不到 Lobby，場地驗收不會通過。
-     - **更新時**，在 `Assets/` 底下的 `.cs` 搜尋 `OnWSConnectClose`、`OnWSOnMeesage`、`WSMessage_CloseGame`，列出檔案和行號，照下面說明：
-       - 用 `OnWSConnectClose` 判斷遊戲結束的：舊版收到結束指令時觸發的是 `OnWSConnectClose`，新版改成觸發 `WSMessage_CloseGame`，`OnWSConnectClose` 只代表連線關閉。**不改的話遊戲結束時 App 不會關**，要改成訂閱 `WSMessage_CloseGame`。
-       - 用 `OnWSOnMeesage` 比對 `disconnect` 的：這是舊版文件教的寫法，新版仍然有效，不改也可以，建議之後換成 `WSMessage_CloseGame`。
-       - 都沒找到：代表還沒接結束遊戲，照上一點提醒。
+     - **要另外製作 Content Server**（場地電腦上的遊戲伺服器）：SDK 不包含這個程式，沒有它連上後台，頭盔就不會啟動遊戲。要接收的指令、要回報的狀態和範例程式見 `Documentation~/guide/content-server.md`。
+     - **結束遊戲**：工作人員結束遊戲時，SDK 會自動關閉 App，不用另外寫。有訂閱 `WSMessage_CloseGame` 的話，SDK 就不會自動關閉，要由遊戲自己呼叫 `QuitGame()`，見 `Documentation~/guide/multiplayer.md`〈結束遊戲〉（網址結尾加 `#結束遊戲`）。
+     - **更新時**，在 `Assets/` 底下的 `.cs` 搜尋 `OnWSConnectClose`、`OnWSOnMeesage`、`WSMessage_CloseGame`、`OnWebAction_StartGame`、`OnWebAction_PauseGame`，列出檔案和行號，照下面說明：
+       - 用 `OnWSConnectClose`，或用 `OnWSOnMeesage` 比對 `disconnect` 來關閉 App 的：這是 1.0.0 的寫法，現在 SDK 會自動關閉，可以刪掉。關閉前要先做其他事的，改成訂閱 `WSMessage_CloseGame`，否則 App 會立即關閉。
+       - 有訂閱 `WSMessage_CloseGame` 的：確認處理的最後有呼叫 `QuitGame()`。
+       - 有訂閱 `OnWebAction_StartGame`、`OnWebAction_PauseGame` 的：後台不會把開始與暫停送給頭盔，這些程式不會執行，要改由 Content Server 通知。
    - 完整說明從套件的 `README.md` 目錄開始看，包括物件結構、事件 API 和疑難排解。
    - 提醒使用者：如果打開 Unity 時直接當機，先執行第 4 步第 6 點的 `kill-server` 指令再開一次（回報時把完整路徑填好，讓使用者可以直接貼上執行），不需要還原專案。
 5. **詢問要不要代為放入範例場景**：只有在一鍵設定成功時才問。回報完之後，用問答框一次問以下兩題：

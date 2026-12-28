@@ -39,14 +39,15 @@ aapt2 dump permissions <apk>
 
 ## 場地驗收
 
-交付頭盔 APK 與 Android package name。與系統方用同一張地圖、兩台頭盔依序走一次下表。
+交付頭盔 APK、Android package name，以及 [Content Server](content-server.md#打包與交付) 的輸出資料夾與執行檔名稱。與系統方用同一張地圖、兩台頭盔依序走一次下表。
 
 | 現場操作 | 成功時看得到什麼 | 若卡住，先查 |
 |---|---|---|
-| 啟動 APK 並允許權限 | 後台看得到兩台頭盔連線 | 後台位址、頭盔與後台是否在同一個網路 |
+| 從操作頁面開啟遊戲 | Content Server 啟動，兩台頭盔的 Lobby 各自開啟 APK | [Content Server 有沒有連上後台](content-server.md#連上後台)、APK 的 package name、每台頭盔是否開著 Lobby |
+| 在 APK 允許權限 | 後台看得到兩台頭盔連線 | 後台位址、頭盔與後台是否在同一個網路 |
 | 兩位玩家各自看向牆面標記站穩 | 兩端都觸發 `OnSystemReady`，場景方向與實體場地一致 | `Map Name`、相機權限 |
 | 兩位玩家靠近並移動 | 看得到對方的角色跟著移動 | UDP 7000 是否被防火牆阻擋 |
 | 玩家走近場地邊界 | 逐漸看到現實環境 | URP 的 HDR 是否關閉 |
-| 從操作頁面開始、暫停，再關閉遊戲 | 內容正確回應，結束後 App 關閉 | 事件是否訂閱、是否接上[結束遊戲](multiplayer.md#結束遊戲) |
+| 從操作頁面開始、暫停，再關閉遊戲 | 兩台頭盔一起開始與暫停，結束後 App 關閉、回到 Lobby | Content Server 有沒有[通知頭盔與回報狀態](content-server.md#要接收的指令)、[結束遊戲](multiplayer.md#結束遊戲)的處理 |
 
 [← 返回文件首頁](../../README.md#目錄)

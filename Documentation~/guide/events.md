@@ -28,10 +28,8 @@
 | 事件 | 參數 | 觸發時機 |
 |------|------|----------|
 | `OnDetectNearbyUserData` | `List<User>` | 收到附近玩家的位置，持續觸發 |
-| `OnWebAction_StartGame` | — | 工作人員按下開始遊戲 |
-| `OnWebAction_PauseGame` | — | 工作人員按下暫停遊戲 |
-| `OnUpdateGameStatus` | `EGameStatus` | 後台更新遊戲狀態 |
-| `WSMessage_CloseGame` | — | 工作人員結束遊戲，後台要求關閉 App，見[結束遊戲](multiplayer.md#結束遊戲) |
+| `OnWebAction_StartGame`、`OnWebAction_PauseGame`、`OnUpdateGameStatus` | — | 目前的後台不會送給頭盔，不會觸發。開始與暫停由 [Content Server](content-server.md#要接收的指令) 接收 |
+| `WSMessage_CloseGame` | — | 工作人員結束遊戲。沒有訂閱時 SDK 會自動關閉 App，有訂閱就要自己呼叫 `QuitGame()`，見[結束遊戲](multiplayer.md#結束遊戲) |
 | `WSMessage_StartGame` | `string` × 4、`int` | 後台派發遊戲的訊息，供待機程式使用，一般遊戲內容不需要訂閱 |
 | `OnTemperatureGet` | `int` | 收到場館氣溫 |
 

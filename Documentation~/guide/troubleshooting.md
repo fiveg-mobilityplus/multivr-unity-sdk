@@ -27,7 +27,9 @@
 | 已允許權限，仍一直無法定位 | 看向牆面標記站定，頭部不要太歪（左右傾斜 15° 以內、俯仰 30° 以內）。再確認 `Map Name` 與後台一致，標記在 `Max Detect Distance` 範圍內 |
 | 一直連不上後台 | SDK 會嘗試連線 5 次。確認位址與網路後，重新啟動 App |
 | 遊戲中途與後台斷線 | SDK 不會自動重連，請重新啟動 App |
-| 結束遊戲後 App 沒有關閉 | 確認場景已接上結束遊戲的處理，見[結束遊戲](multiplayer.md#結束遊戲) |
+| 操作頁面開啟遊戲後，頭盔停在 Lobby | Content Server 沒有連上後台，或網址少了必要的值，見[連上後台](content-server.md#連上後台) |
+| 按下開始或暫停，遊戲沒有反應 | 指令只會送給 Content Server，頭盔不會收到，見[要接收的指令](content-server.md#要接收的指令) |
+| 結束遊戲後 App 沒有關閉 | SDK 1.0.1 以前不會自動關閉，請更新。有訂閱 `WSMessage_CloseGame` 時要自己呼叫 `QuitGame()`，見[結束遊戲](multiplayer.md#結束遊戲) |
 | 看不到其他玩家 | 確認兩台頭盔都已完成定位，`Udp_ip` 是 IP 位址，且防火牆開放 UDP 7000 |
 | 走到場地邊界時畫面變黑 | 使用 URP 時[關閉 HDR](installation.md#安裝步驟)。頭盔截圖本來就會把現實畫面拍成黑色，請戴上頭盔確認 |
 | 出現 `You are trying to read Input using the UnityEngine.Input class` | 選取場景的 `EventSystem`，按下 **Replace with InputSystemUIInputModule** |

@@ -1,5 +1,10 @@
 # 變更紀錄
 
+## [1.0.2] - 2026-12-28
+- 工作人員結束遊戲時，SDK 現在會自動關閉 App，頭盔回到 Lobby。以前沒有訂閱 `WSMessage_CloseGame` 的場景（包括範例場景）不會關閉。已經訂閱這個事件的遊戲行為不變，由你的程式呼叫 `QuitGame()`。關閉前要先做其他事、但目前是用 `OnWSOnMeesage` 比對 `disconnect` 的，請改成訂閱 `WSMessage_CloseGame`，否則 App 會立即關閉。
+- 新增 `Documentation~/guide/content-server.md`〈Content Server 製作〉：要接收的指令、要回報的狀態、連線方式、範例程式與自我檢查。
+- 文件更正：開始與暫停只會送給 Content Server，頭盔不會收到，`OnWebAction_StartGame`、`OnWebAction_PauseGame`、`OnUpdateGameStatus` 不會觸發。
+
 ## [1.0.1] - 2026-12-22
 - 移除用不到的圖片／儲存空間權限（READ_MEDIA_IMAGES、READ_EXTERNAL_STORAGE）。
 - 工作人員結束遊戲（後台送 `headset_game_backend_command` 的 `disconnect`）時，現在會觸發 `WSMessage_CloseGame`，跟 Unreal 版一樣；請在這個事件裡關閉 App，見 `Documentation~/guide/multiplayer.md`〈結束遊戲〉。以前觸發的是 `OnWSConnectClose`，現在 `OnWSConnectClose` 只代表與後台的連線關閉：**原本用 `OnWSConnectClose` 關閉 App 的，要改成訂閱 `WSMessage_CloseGame`**。照舊版文件用 `OnWSOnMeesage` 比對 `disconnect` 的寫法仍然有效。

@@ -12,8 +12,7 @@
 
 | 方法 | 說明 |
 |------|------|
-| `WSSend_Prohress(int percent)` | 回報載入進度，0～100。方法名稱的拼字就是 `Prohress` |
-| `WSSend_GameStatus(EGameStatus status)` | 回報遊戲狀態 |
+| `SetContentServerState(string state, string error = "")` | 回報這台頭盔與 Content Server 的連線狀態：`connecting`、`connected`、`disconnected`、`failed`。用法見[頭盔連到 Content Server](content-server.md#頭盔連到-content-server) |
 
 ### 定位
 
@@ -34,6 +33,7 @@
 | 方法 | 原因 |
 |------|------|
 | `StartSystem`、`StartConnectUDP` | 取得權限後會自動連線，重複呼叫會建立多餘的連線 |
+| `WSSend_GameStatus`、`WSSend_Prohress` | 遊戲狀態與載入進度由 [Content Server](content-server.md#要回報的狀態) 回報，頭盔重複回報會互相覆蓋 |
 | `GetHeadsetIDBySN` | 只能查詢 SDK 內建的頭盔對照表，不適用於你的頭盔 |
 | `UDPSendHeadsetData` | `MultiVRComponent` 會自動上傳位置 |
 | `OnSystemReadyFunc`、`OnSlamResult`、`FeedSlamPose` | 由定位流程呼叫 |
@@ -54,13 +54,12 @@
 | 型別 | 內容 |
 |------|------|
 | `User` | `ClientId`、`Position`、`Rotation` |
-| `EGameStatus` | `GAME_IDLE`、`GAME_PLAYING`、`GAME_END`、`GAME_PAUSE` |
 | `EMultiVRZoneState` | `Safe`、`Warning`、`Danger` |
 | `EEmergencyLevel` | `NOTICE`、`WARNING`、`CRITICAL` |
 | `EEmergencyCause` | `CUSTOM`、`FIRE`、`EARTHQUAKE`、`EVACUATION` |
 | `EmergencyAlertData` | `AlertId`、`Level`、`Cause`、`Instruction`、`Timestamp` |
 | `EmergencyClearData` | `AlertId`、`ResumedRooms`、`Timestamp` |
 
-除了 `User`，以上型別都定義在 `MultiVRGIS` 裡，使用時要寫成 `MultiVRGIS.EGameStatus`。
+除了 `User`，以上型別都定義在 `MultiVRGIS` 裡，使用時要寫成 `MultiVRGIS.EEmergencyLevel`。
 
 [← 返回文件首頁](../../README.md#目錄)
