@@ -30,8 +30,8 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
 - **Unity 專案路徑**：預設是目前目錄。確認底下有 `Assets/`、`Packages/manifest.json`、`ProjectSettings/ProjectVersion.txt`，不是的話請使用者指定路徑。
 - **是安裝還是更新**：`Packages/manifest.json` 的 `dependencies` 裡已經有 `com.unity.multivr`，這次就是**更新**。記下來和原本的版本，第 0 步的手勢追蹤、第 1 步的備份、第 4 步第 7 點、第 5、6 步都會用到。
 - **SDK 來源**（二選一）：
-  - **tgz 檔**：例如 `com.unity.multivr-1.0.2.tgz` 的路徑。
-  - **Git**：`https://github.com/fiveg-mobilityplus/multivr-unity-sdk.git`，再加上版本 tag（例如 `v1.0.2`）。使用者沒指定版本時，用 `git ls-remote --tags <url>` 找最新的 `vX.Y.Z`，並先跟使用者確認。這是公開 repo，不需要 GitHub 帳號。如果 `ls-remote` 失敗，請使用者檢查網路或 proxy，或改用 tgz 安裝。
+  - **tgz 檔**：例如 `com.unity.multivr-1.0.3.tgz` 的路徑。
+  - **Git**：`https://github.com/fiveg-mobilityplus/multivr-unity-sdk.git`，再加上版本 tag（例如 `v1.0.3`）。使用者沒指定版本時，用 `git ls-remote --tags <url>` 找最新的 `vX.Y.Z`，並先跟使用者確認。這是公開 repo，不需要 GitHub 帳號。如果 `ls-remote` 失敗，請使用者檢查網路或 proxy，或改用 tgz 安裝。
 - **要不要開啟手勢追蹤**：用問答框問「要開啟手勢追蹤嗎？開啟後不拿手把也能用手操作，例如用手勢叫出 Meta 選單。」選項：
   - 「開啟，手把和手勢都能用」
   - 「不開啟，只用手把」
@@ -79,8 +79,8 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
      { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.cysharp.unitask", "com.endel.nativewebsocket"] }
      ```
 2. **dependencies**：設定 `com.unity.multivr`。更新時（第 0 步判斷過）直接改成新值：
-   - Git：`"com.unity.multivr": "https://github.com/fiveg-mobilityplus/multivr-unity-sdk.git#v1.0.2"`
-   - tgz：先把 tgz 複製到專案的 `Packages/` 資料夾，讓專案自帶這個檔案，換電腦也能用。再設成 `"com.unity.multivr": "file:com.unity.multivr-1.0.2.tgz"`，路徑相對於 `Packages/`。更新版本時，刪掉 `Packages/` 裡的舊 tgz。
+   - Git：`"com.unity.multivr": "https://github.com/fiveg-mobilityplus/multivr-unity-sdk.git#v1.0.3"`
+   - tgz：先把 tgz 複製到專案的 `Packages/` 資料夾，讓專案自帶這個檔案，換電腦也能用。再設成 `"com.unity.multivr": "file:com.unity.multivr-1.0.3.tgz"`，路徑相對於 `Packages/`。更新版本時，刪掉 `Packages/` 裡的舊 tgz。
 3. 其他相依套件（Meta XR、OpenXR、WebRTC、Newtonsoft）會由 SDK 的 package.json 自動帶入，**不要手動加**。
 
 ## 3. 備用方案：手動修改 ProjectSettings/ProjectSettings.asset
@@ -146,7 +146,7 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
    -batchmode -nographics -projectPath "<專案>" -buildTarget Android -executeMethod MultiVR.EditorTools.ProjectSetup.RunBatch -logFile "<專案>/multivr-setup.log"
    ```
    - exit code 0 代表全部成功；1 代表有步驟失敗；其他值（例如 `-1073740791`）代表 Unity 異常結束，不能當成設定成功。
-   - 在 log 裡找 `[MultiVR Setup]` 開頭的行，裡面有每一步的結果，包括切換平台、Player 設定、啟用 OpenXR、啟用 Meta Quest 功能、修正 Meta Project Setup 的必要項目。失敗的步驟會附上原因和手動做法，照實轉告使用者。
+   - 在 log 裡找 `[MultiVR Setup]` 開頭的行，裡面有每一步的結果，包括切換平台、Player 設定、啟用 OpenXR、啟用 Meta Quest 功能、目標機型、修正 Meta Project Setup 的必要項目、補上 SDK 權限。失敗的步驟會附上原因和手動做法，照實轉告使用者。
    - Player 設定那一行只列出**有改到**的項目。沒列出 IL2CPP、ARM64，而且 `ProjectSettings.asset` 的 `scriptingBackend` 還是 `{}` 時，是因為 Unity 6 的 Android 預設就是 IL2CPP、ARM64，原本就符合，不用再改。
    - log 出現 `executeMethod method MultiVR.EditorTools.ProjectSetup.RunBatch not found`：代表安裝的 SDK 版本太舊，還沒有一鍵設定功能。改成在第 5 步列出手動設定步驟（見套件 `Documentation~/guide/installation.md` 的「一鍵設定失敗時的手動步驟」）。
    - 編譯沒通過時，不要執行這一步。
@@ -157,8 +157,12 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
      - 執行後確認 adb 已經不在了。
    - 第一次執行 Unity 之前 adb **已經**在執行：可能是使用者自己在用，不要結束它，改在第 5 步回報時提醒使用者。
    - 這個判斷只看「之前有沒有 adb」。使用者在安裝過程中自己用了 adb（例如另開 Android Studio）時也可能判斷錯，所以執行 `kill-server` 時要在回報裡寫出來，讓使用者知道連線為什麼斷了。
-7. **補上相機等權限**（一鍵設定成功後一定要做，Unity 要關著）：全新安裝時，一鍵設定產生的 `Assets/Plugins/Android/AndroidManifest.xml` 會取代 SDK 自帶的 manifest，但裡面沒有相機權限；更新時，一鍵設定會保留專案原本的 manifest，一樣照下面檢查、只補缺少的。Meta 的設定工具是看「目前開啟的場景」有沒有相機元件來決定要不要加，而 batchmode 沒有開啟場景。**漏掉這一步，打包和安裝都會成功，但頭盔永遠無法定位，也不會跳出相機權限視窗。** 兩個檔案都要改，只補缺少的，其他內容不動：
-   - `Assets/Plugins/Android/AndroidManifest.xml`：在 `</manifest>` 前面加入下列項目，已經有相同 `android:name` 的就跳過。這份清單和 SDK 自帶的 `Library/PackageCache/com.unity.multivr@*/Runtime/Plugins/Android/AndroidManifest.xml` 一致；補完後拿兩份比對，SDK 那份有的 `uses-permission` 這份都要有。`HEADSET_CAMERA` 和 `CAMERA` 缺一個都不會定位；缺 `RECORD_AUDIO` 的話，SDK 啟動時的權限檢查不會通過，**不會連線伺服器**。SDK 不需要圖片（`READ_MEDIA_IMAGES`）或儲存空間權限，不要加。
+7. **核對相機等權限**（一鍵設定成功後一定要做，Unity 要關著）：Meta 的設定工具產生的 `Assets/Plugins/Android/AndroidManifest.xml` 會取代 SDK 自帶的 manifest，而它是看「目前開啟的場景」有沒有相機元件來決定要不要加相機權限，batchmode 沒有開啟場景，所以裡面不會有。一鍵設定的最後一步會自動補上，log 裡有一行 `[MultiVR Setup] SDK 權限`。
+   - 有這一行而且成功：照下面核對兩個檔案，應該都已經補好，不用再改。
+   - 沒有這一行（1.0.2（含）以前的 SDK）或這一步失敗：照下面補上。只補缺少的，其他內容不動。
+
+   **缺少相機權限時，打包和安裝都會成功，但頭盔永遠無法定位，也不會跳出相機權限視窗。** 要核對的項目：
+   - `Assets/Plugins/Android/AndroidManifest.xml`：在 `</manifest>` 前面加入下列項目，已經有相同 `android:name` 的就跳過。這份清單和 SDK 自帶的 `Library/PackageCache/com.unity.multivr@*/Runtime/Plugins/Android/AndroidManifest.xml` 一致；補完後拿兩份比對，SDK 那份有的 `uses-permission` 這份都要有。`HEADSET_CAMERA` 和 `CAMERA` 缺一個都不會定位；缺 `RECORD_AUDIO` 的話無法使用語音，也可能影響啟動時的權限流程。SDK 不需要圖片（`READ_MEDIA_IMAGES`）或儲存空間權限，不要加。
      ```xml
        <uses-feature android:name="com.oculus.feature.PASSTHROUGH" android:required="true" />
        <uses-permission android:name="horizonos.permission.HEADSET_CAMERA" />
@@ -178,7 +182,7 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
      | `  isPassthroughCameraAccessEnabled:` | `1` |
      | `  _systemLoadingScreenBackground:` | `1` |
 
-     最後一項是啟動畫面背景：`0` 是黑色，`1` 是現實畫面。開了現實畫面的 App，Meta 規定不能用黑色背景，打包時會出現 `Black System Splash Screen background is prohibited for MR apps`。一鍵設定執行時還沒開現實畫面，所以不會幫你改。manifest 裡有 `com.oculus.ossplash.background` 而且值是 `black` 的話，也一起改成 `passthrough-contextual`，跟 SDK 自帶的 manifest 一樣。
+     最後一項是啟動畫面背景：`0` 是黑色，`1` 是現實畫面。開了現實畫面的 App，Meta 規定不能用黑色背景，打包時會出現 `Black System Splash Screen background is prohibited for MR apps`。1.0.2（含）以前的一鍵設定不會改這一項。manifest 裡有 `com.oculus.ossplash.background` 而且值是 `black` 的話，也一起改成 `passthrough-contextual`，跟 SDK 自帶的 manifest 一樣。
    - **只支援 Quest 3 / 3S**：SDK 要用 Quest 3 / 3S 的相機定位，其他機型裝得上但不會定位。一鍵設定會把機型改成只有 Quest 3 / 3S，log 裡有一行 `[MultiVR Setup] 目標機型`。這裡只要確認以下三個地方都是這樣，沒改到的補上（例如那一步失敗，或用的是還沒有這一步的舊版 SDK）。只改一個的話，打包時可能又被另外兩個蓋回去：
      - `Assets/Oculus/OculusProjectConfig.asset` 的 `  targetDeviceTypes:` 改成 `0400000005000000`（Quest 3 是 4、Quest 3S 是 5，每個值是 4 個位元組）。
      - `Assets/XR/Settings/OpenXR Package Settings.asset` 裡 `featureIdInternal: com.unity.openxr.feature.metaquest` 那個區塊的 `targetDevices:` 清單：`manifestName` 是 `eureka`（Quest 3）和 `quest3s` 的 `enabled` 維持 `1`，其他（`quest`、`quest2`、`cambria` 等）改成 `0`。檔案裡這個區塊可能不只一個，每個都要改。
@@ -189,7 +193,7 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
      - 有找到：先不要刪，列出檔案和行號，用問答框問使用者「刪掉（SDK 不需要）」還是「保留（我的功能會用到）」，不要標「（建議）」。
      這是本步驟唯一要刪除的內容，其他項目照樣只補不刪。
    - 改完後重新讀檔，確認 manifest 仍是合法的 XML，而且上面 7 個項目都在、沒有重複。
-   - 一鍵設定是由使用者自己在 Unity 裡按的（第 4 步沒辦法執行，或有步驟失敗後重試），也一樣要做這一步。請使用者按完後關閉 Unity 並告訴你，再由你補上。
+   - 一鍵設定是由使用者自己在 Unity 裡按的（第 4 步沒辦法執行，或有步驟失敗後重試），也一樣要核對這一步。請使用者按完後關閉 Unity 並告訴你，再由你核對，缺少的補上。
 8. **手勢追蹤**（接在第 7 點後面做，Unity 一樣要關著）：照第 0 步的答案設定。一鍵設定預設是只用手把。
    - `Assets/Oculus/OculusProjectConfig.asset` 的 `  handTrackingSupport:`：「開啟」改成 `1`，「只用手勢」改成 `2`，「不開啟」改成 `0`。
    - 選「開啟」或「只用手勢」時，在 `Assets/Plugins/Android/AndroidManifest.xml` 的 `</manifest>` 前面加入下面兩行，已經有相同 `android:name` 的就跳過。「只用手勢」時，`android:required` 改成 `"true"`。
@@ -212,7 +216,7 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
    - **怎麼還原**：先關閉 Unity。git 備份照第 1 步第 4 點的指令還原。手動備份則用 `manifest.json.bak-multivr` 蓋回 manifest，用 `ProjectSettings.bak-multivr/` 蓋回 `ProjectSettings/`，用 `Assets.bak-multivr/` 蓋回被改過的 `.asset` 和 `AndroidManifest.xml`，最後刪除剛才列出的新增檔案。
 2. **驗證與設定結果**：編譯結果，以及一鍵設定每一步的結果。
 3. **剩下要手動做的事**：只有在一鍵設定沒有執行或有步驟失敗時才需要。請使用者打開 Unity，按 `MultiVR ▸ 設定專案` 再試一次；還是失敗的話，就照 log 裡提供的手動做法處理。
-4. **下一步怎麼開始用**：套件裡的 `Documentation~` 資料夾在 Unity 的 Project 視窗裡看不到，提到文件時一律給 GitHub 網址：`https://github.com/fiveg-mobilityplus/multivr-unity-sdk/blob/<版本 tag>/<檔案路徑>`，例如 `…/blob/v1.0.2/Documentation~/guide/headset.md`。先說明範例場景只是用來確認安裝、伺服器連線和定位正常的範例，不是一定要用它。使用者已經有自己的場景的話，照 `Documentation~/guide/headset.md`「快速開始」，把 `manager.prefab` 和 Camera Rig 的物件結構加進自己的場景即可；但建議第一次先用範例場景跑通，再整合到自己的場景。下面兩點「自己放範例場景、填伺服器資訊」的步驟，等第 5 點問完、使用者選「不用，我自己來」才講；選了放入的話，就由第 6 節代做，不用講：
+4. **下一步怎麼開始用**：套件裡的 `Documentation~` 資料夾在 Unity 的 Project 視窗裡看不到，提到文件時一律給 GitHub 網址：`https://github.com/fiveg-mobilityplus/multivr-unity-sdk/blob/<版本 tag>/<檔案路徑>`，例如 `…/blob/v1.0.3/Documentation~/guide/headset.md`。先說明範例場景只是用來確認安裝、伺服器連線和定位正常的範例，不是一定要用它。使用者已經有自己的場景的話，照 `Documentation~/guide/headset.md`「快速開始」，把 `manager.prefab` 和 Camera Rig 的物件結構加進自己的場景即可；但建議第一次先用範例場景跑通，再整合到自己的場景。下面兩點「自己放範例場景、填伺服器資訊」的步驟，等第 5 點問完、使用者選「不用，我自己來」才講；選了放入的話，就由第 6 節代做，不用講：
    - 把 `Packages/MultiVR/Runtime/SampleScene.unity` 複製到 `Assets/` 再開啟。請在 Unity 編輯器裡用 Ctrl+D 或拖曳複製，**不要直接複製檔案系統裡的 .meta**，否則會造成 GUID 衝突。
    - 選取 `MultiVRComponent/[BuildingBlock] Camera Rig`，在 `MultiVRGIS` 填入伺服器 IP（`Wb_i P`、`Udp_ip`）和 `Map Name`，這些資訊要向 SDK 提供者索取。埠號（`Wb_port`、`Udp_port`）維持預設的 5000、7000 即可。
    - 打包後第一次啟動 App 時，**相機權限要按「允許」**，再看向 ArUco 標記站定約 1 秒。
@@ -279,7 +283,7 @@ description: 把 MultiVR Unity SDK（ArUco 多人定位，套件 ID com.unity.mu
      | 地圖名稱（Map Name）？ | 「5F（程式預設值）」、「先跳過」 |
    - IP 這一題**不要放任何範例 IP 當選項**，讓使用者自己輸入。兩個選項都代表先不填；選「還沒拿到 IP」的話，回報時提醒使用者向 SDK 提供者索取。
    - 檢查輸入：IP 要是 IPv4 位址或主機名稱。格式不對的欄位，再用問答框問一次那一題。
-   - 選「先跳過」或「程式預設值」的欄位不要改，回報時列為「還沒填」或「使用預設值」。IP 沒填時，範例場景裡是範例值 `192.168.9.88`，回報時要寫明「目前是範例值 192.168.9.88，打包前一定要改成你們的伺服器 IP，否則連不上伺服器」。
+   - 選「先跳過」或「程式預設值」的欄位不要改，回報時列為「還沒填」或「使用預設值」。IP 沒填時，先讀場景裡的值再回報：是 `192.168.99.200` 就寫明「目前是場館後台的預設位址，在場館可以直接用，在其他網路測試時要改成那邊的伺服器 IP」；是其他值（1.0.2（含）以前的版本）就寫明「目前是範例值 <場景裡的 IP>，打包前一定要改成你們的伺服器 IP，否則連不上伺服器」。
    - 改法：在複製出來的場景裡，找 `wb_iP:` 那一行所在的 MonoBehaviour 區塊（同一個區塊裡有 `udp_ip`），只改 `wb_iP` 和 `udp_ip` 這兩行的值。地圖名稱的欄位叫 `MapName`，範例場景裡沒有這一行（代表使用預設值 `5F`）：使用者自己輸入的地圖名稱正好是 `5F` 時，跟選「程式預設值」一樣，不用加這一行。使用者有提供其他地圖名稱時，在 `udp_port:` 那一行下面加上一行 `  MapName: <地圖名稱>`，縮排和上面幾行一樣是 2 個空白。值裡有 `:` 或 `#` 等特殊字元時，要用引號包起來。
 7. **回報**：告訴使用者場景放在 `Assets/MultiVR/SampleScene.unity`、已經加入打包場景清單，以及填了哪些欄位、哪些還沒填。請他打開 Unity 後開啟這個場景，在 `MultiVRComponent/[BuildingBlock] Camera Rig` 的 `MultiVRGIS` 確認欄位值，再從 Build Profiles 打包到頭盔。
 

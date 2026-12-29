@@ -11,8 +11,8 @@
 1. **核對打包設定**：平台是 Android，並已執行 [MultiVR ▸ 設定專案](installation.md#安裝步驟)。在 **Project Settings ▸ Player** 填好 Package Name，例如 `com.YourCompany.example`。
 2. **加入場景**：在 **File ▸ Build Profiles** 把要打包的場景加入清單，並確認連線欄位已填好。
 3. **檢查權限後打包**：先[核對權限](installation.md#核對權限)，再按 **Build**。
-4. **安裝到頭盔**：頭盔開啟開發者模式並接上 USB，執行 `adb install -r <apk>`，或直接用 **Build And Run**。
-5. **啟動並允許權限**：第一次啟動時，相機、麥克風與空間資訊都按「允許」。
+4. **安裝到頭盔**：頭盔開啟開發者模式並接上 USB，執行 `adb install -r <apk>`，或直接用 **Build And Run**。頭盔上開著 Lobby 時，從電腦直接啟動的 App 會被 Lobby 蓋住，要先執行 `adb shell am force-stop com.quest.lobby`；測完再用 `adb shell am start -n com.quest.lobby/.MainActivity` 打開 Lobby。
+5. **啟動並允許權限**：第一次啟動時，每個權限視窗都按「允許」，相機視窗要先勾選「頭戴式裝置相機」，見[第一次啟動的權限視窗](#第一次啟動的權限視窗)。
 6. **確認定位**：看向牆面標記站定，確認觸發 `OnSystemReady`。
 
 ### SDK 需要的權限
@@ -23,7 +23,13 @@
 | `android.permission.RECORD_AUDIO` | 語音。拒絕後仍會連線後台，但不能使用語音 |
 | `USE_SCENE`、`USE_ANCHOR_API` | 空間資訊 |
 
-玩家拒絕權限時，要到頭盔的「設定 ▸ 應用程式 ▸ 權限」重新開啟。
+### 第一次啟動的權限視窗
+
+頭盔會依序詢問空間資料、虛擬相機、頭戴式裝置相機、相機與麥克風，都按「允許」。
+
+其中「要允許此應用程式使用你的相機嗎？」這個視窗，下方有「虛擬相機」與「頭戴式裝置相機」兩個選項。**「頭戴式裝置相機」預設沒有勾選，要先勾選再按「允許」**。漏掉時 App 仍會執行，但無法定位。
+
+拒絕或漏勾時，到頭盔的「設定 ▸ 應用程式 ▸ 權限」重新開啟，或移除 App 後重新安裝。
 
 ### 檢查打包好的 APK
 

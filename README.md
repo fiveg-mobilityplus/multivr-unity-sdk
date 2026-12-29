@@ -43,7 +43,9 @@
 漏掉下面任何一項，打包和安裝都會成功，但到了場地會出問題。
 
 1. **環境**：需要 Unity 6000.3 以上。頭盔只支援 Meta Quest 3／3S，其他機型無法定位。完整條件見[環境需求](Documentation~/guide/installation.md#環境需求)。
-2. **核對相機權限**：一鍵設定產生的 `AndroidManifest.xml` 可能沒有相機權限，這時頭盔永遠無法定位。做法見[核對權限](Documentation~/guide/installation.md#核對權限)。
+2. **確認相機權限**：缺少相機權限時，頭盔永遠無法定位。
+   - 打包前：一鍵設定會自動補上，請確認結果裡「SDK 權限」那一行有打勾。1.0.2（含）以前的版本不會補，要照[核對權限](Documentation~/guide/installation.md#核對權限)手動處理。
+   - 第一次在頭盔上啟動時：相機視窗裡的「頭戴式裝置相機」預設沒有勾選，要先勾選再按「允許」，見[第一次啟動的權限視窗](Documentation~/guide/delivery.md#第一次啟動的權限視窗)。
 3. **每台頭盔安裝並開著 Lobby**：遊戲是由 Lobby（頭盔待機程式 `com.quest.lobby`）啟動的，沒開 Lobby，後台就叫不起遊戲。從 [Lobby 資料夾](https://drive.google.com/drive/folders/1_5ZGR_VnQJ6P9skGZ-Hs-CQEoCzxDGWa?usp=sharing)（Google Drive）整個下載，安裝方式見 [Lobby 安裝與使用](https://github.com/fiveg-mobilityplus/fiveg-MultiVRPlugin/blob/main/docs/guide/lobby.md)。
 4. **交付 Content Server**：沒有它連上後台，頭盔就不會啟動遊戲。SDK 不包含 Content Server，要由開發者製作，要接收的指令與範例程式見 [Content Server 製作](Documentation~/guide/content-server.md)。
 5. **確認結束遊戲時 App 會關閉**：1.0.2 起 SDK 會自動關閉 App。有訂閱 `WSMessage_CloseGame` 的遊戲則要自己呼叫 `QuitGame()`，否則 App 不會關、頭盔回不到 Lobby。詳見[結束遊戲](Documentation~/guide/multiplayer.md#結束遊戲)。
@@ -60,7 +62,7 @@
 | 查功能與參數 | [API](Documentation~/guide/api.md) · [事件](Documentation~/guide/events.md) · [SLAM 定位](Documentation~/guide/slam.md) · [效能設定](Documentation~/guide/xr-performance.md#效能設定) · [Meta XR](Documentation~/guide/xr-performance.md#meta-xr-功能) |
 | Lobby（頭盔待機程式） | [下載](https://drive.google.com/drive/folders/1_5ZGR_VnQJ6P9skGZ-Hs-CQEoCzxDGWa?usp=sharing) · [安裝](https://github.com/fiveg-mobilityplus/fiveg-MultiVRPlugin/blob/main/docs/guide/lobby.md#安裝) · [更換背景圖](https://github.com/fiveg-mobilityplus/fiveg-MultiVRPlugin/blob/main/docs/guide/lobby.md#更換背景圖) · [疑難排解](https://github.com/fiveg-mobilityplus/fiveg-MultiVRPlugin/blob/main/docs/guide/lobby.md#疑難排解) |
 | 範例場景與 AI agent 安裝 | [使用範例場景](Documentation~/guide/example.md#使用範例場景) · [請 AI agent 代為安裝](Documentation~/guide/example.md#請-ai-agent-代為安裝) |
-| 版本與維護 | [變更紀錄](CHANGELOG.md) · [文件維護規範](Documentation~/CONTRIBUTING.md) |
+| 版本 | [變更紀錄](CHANGELOG.md) |
 
 ## 技術支援
 

@@ -6,14 +6,14 @@
 
 ## 使用範例場景
 
-1. 在 Project 視窗找到 `Packages/MultiVR/Runtime/SampleScene.unity`，**在 Unity 編輯器內複製到 `Assets/`**。套件內的檔案是唯讀的。
+1. 在 Project 視窗找到 `Packages/MultiVR/Runtime/SampleScene.unity`，**在 Unity 編輯器內複製到 `Assets/`**。套件內的檔案是唯讀的。Unity 範本專案本來就有一個同名的 `Assets/Scenes/SampleScene`，不要開錯。
 2. 開啟複製出來的場景，選取 `MultiVRComponent/[BuildingBlock] Camera Rig`，在 `MultiVRGIS` 填入：
-   - `Wb_i P` 與 `Udp_ip`：後台位址。**場景內建的位址只是範例，一定要換掉**
+   - `Wb_i P` 與 `Udp_ip`：後台位址。預設是場館後台的 `192.168.99.200`，在場館不用改，**在其他網路測試時要換掉**。1.0.2（含）以前的版本，預設值只是範例，一定要換
    - `Wb_port` 與 `Udp_port`：維持預設的 5000 與 7000
    - `Map Name`：場地地圖名稱
 3. 選取 `EventSystem`，有出現 **Replace with InputSystemUIInputModule** 按鈕就按下去。
 4. 把場景加入 Build Profile，照[打包步驟](delivery.md#android-打包)安裝到頭盔。
-5. 戴上頭盔，允許權限，看向牆上的標記站定約 1 秒。虛擬場景對齊實體空間就代表成功。
+5. 戴上頭盔，允許權限（相機視窗要先勾選「頭戴式裝置相機」，見[第一次啟動的權限視窗](delivery.md#第一次啟動的權限視窗)），看向牆上的標記站定約 1 秒。虛擬場景對齊實體空間就代表成功。
 
 場景裡的彩色方塊標示原點與方向，可以用來核對對齊結果。`UI` 物件上有 2 個 Missing Script 是已知問題，不影響功能。
 
@@ -31,7 +31,7 @@ SDK 內附 Claude Code 的安裝 skill，位於 [`.claude/skills/install-multivr
 在 Unity 專案資料夾開啟 Claude Code，輸入：
 
 ```
-用 https://github.com/fiveg-mobilityplus/multivr-unity-sdk.git 的 v1.0.2 安裝 MultiVR SDK。
+用 https://github.com/fiveg-mobilityplus/multivr-unity-sdk.git 的 v1.0.3 安裝 MultiVR SDK。
 請先讀套件裡的 .claude/skills/install-multivr-sdk/SKILL.md，照著步驟做。
 ```
 

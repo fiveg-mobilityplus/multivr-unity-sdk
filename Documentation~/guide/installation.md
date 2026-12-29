@@ -47,15 +47,21 @@
    已經有 `scopedRegistries` 時，只要把缺少的項目加進去。
 
 3. **安裝 SDK**（二選一）
-   - **Git URL（建議）**：`Window ▸ Package Manager ▸ ＋ ▸ Install package from git URL…`，輸入下列網址。`#v1.0.2` 是版本號，可用版本見[變更紀錄](../../CHANGELOG.md)。
+   - **Git URL（建議）**：`Window ▸ Package Manager ▸ ＋ ▸ Install package from git URL…`，輸入下列網址。`#v1.0.3` 是版本號，可用版本見[變更紀錄](../../CHANGELOG.md)。
 
      ```
-     https://github.com/fiveg-mobilityplus/multivr-unity-sdk.git#v1.0.2
+     https://github.com/fiveg-mobilityplus/multivr-unity-sdk.git#v1.0.3
      ```
 
    - **tgz 檔**：`Window ▸ Package Manager ▸ ＋ ▸ Install package from tarball…`，選擇 `com.unity.multivr-<版本>.tgz`。
 
-   Meta XR、OpenXR、WebRTC、Newtonsoft JSON 等相依套件會自動安裝。
+   Meta XR、OpenXR、WebRTC、Newtonsoft JSON 等相依套件會自動安裝。過程中可能跳出下列視窗：
+
+   | 視窗 | 處理 |
+   |---|---|
+   | **Enable Meta XR Feature Set** | 按 **Yes** |
+   | **Missing Signature** | 按 **Close**。沒有關掉的話，Unity 會停住不動 |
+   | **Moving file failed**（存取被拒） | 檔案暫時被占用，按 **Try Again** |
 
 4. **執行一鍵設定**
    安裝完成後，點 Unity 上方選單的 **MultiVR ▸ 設定專案**。它會完成以下設定，並列出每一步的結果：
@@ -65,11 +71,12 @@
    - OpenXR 啟用 Meta Quest Support、Meta XR Feature、Meta XR Foveation，以及 Oculus Touch 與 Meta Quest Touch Plus 控制器
    - 目標機型只留 Quest 3 / 3S：定位要用它們的相機，其他機型裝得上但不會定位
    - 修正 Meta Project Setup Tool 的必要（Required）項目，不會安裝 Meta XR Simulator 等選用工具
+   - 補上 SDK 需要的權限（相機、麥克風、空間資訊等），並在 `OculusProjectConfig` 開啟對應的功能
 
    有步驟失敗時，照[手動設定](#一鍵設定失敗時的手動步驟)處理。
 
 5. **核對權限**
-   照[核對權限](#核對權限)檢查 `Assets/Plugins/Android/AndroidManifest.xml`。**這一步不能省略。**
+   確認一鍵設定的結果裡，「SDK 權限」那一行有打勾。沒有這一行（1.0.2（含）以前的版本）或這一步失敗時，照[核對權限](#核對權限)手動補上，**否則頭盔永遠無法定位**。
 
 6. **使用 URP 時關閉 HDR**
    選取 Android 使用的 URP Asset，把 **Quality ▸ HDR** 取消勾選。開著 HDR 時，玩家走到場地邊界會看到黑畫面，而不是現實環境。沒有使用 URP 可以略過。
@@ -79,7 +86,9 @@
 
 ### 核對權限
 
-一鍵設定產生的 `Assets/Plugins/Android/AndroidManifest.xml` 會取代 SDK 自帶的版本，而且可能缺少相機權限。打開這個檔案，確認 `</manifest>` 之前有下列項目，缺少的補上，已有的不要重複：
+Meta 的工具產生的 `Assets/Plugins/Android/AndroidManifest.xml` 會取代 SDK 自帶的版本，裡面通常沒有相機權限。一鍵設定會自動補上；1.0.2（含）以前的版本不會補，需要手動處理。
+
+打開這個檔案，確認 `</manifest>` 之前有下列項目，缺少的補上，已有的不要重複：
 
 ```xml
 <uses-feature android:name="com.oculus.feature.PASSTHROUGH" android:required="true" />
@@ -99,7 +108,7 @@
 
 SDK 不需要圖片（`READ_MEDIA_IMAGES`）或儲存空間（`READ_EXTERNAL_STORAGE`）權限，不要加。加了會在 Android 14 啟動時跳出選取相片的視窗。
 
-為了避免之後 Meta 的工具更新 manifest 時又移除權限，請在 `OculusProjectConfig` 啟用 Anchor、Scene、Passthrough 與 Passthrough Camera Access。
+手動處理時，也要在 `OculusProjectConfig` 啟用 Anchor、Scene、Passthrough 與 Passthrough Camera Access，避免之後 Meta 的工具更新 manifest 時又移除權限。
 
 同一個 `OculusProjectConfig` 的 **System Splash Screen Background** 要是 **Passthrough (Contextual)**。開了現實畫面的 App，Meta 規定啟動畫面背景不能是黑色，否則打包時會出現 `Black System Splash Screen background is prohibited for MR apps`。在 Inspector 打開 Passthrough Support 時會自動改好；如果它仍是 Black 而且無法選取，把 Passthrough Support 先改成 None 再改回 Required 即可。manifest 裡已經有 `com.oculus.ossplash.background` 而且值是 `black` 的話，改成 `passthrough-contextual`。
 
@@ -116,6 +125,7 @@ SDK 不需要圖片（`READ_MEDIA_IMAGES`）或儲存空間（`READ_EXTERNAL_STO
    - 在 Project 視窗選取 `Assets/Oculus/OculusProjectConfig.asset`：Target Devices 只勾 **Quest 3**、**Quest 3S**。
    - `Assets/Plugins/Android/AndroidManifest.xml` 已經存在的話，把 `com.oculus.supportedDevices` 的值改成 `quest3|quest3s`。
 6. **Meta ▸ Tools ▸ Project Setup Tool**：切到 Android，按 **Fix All**，重複按到沒有紅色項目為止。
+7. 照[核對權限](#核對權限)補上權限與 `OculusProjectConfig` 的設定。這一點要最後做，因為 manifest 是上一點產生的。
 
 ### 不要做的事
 
